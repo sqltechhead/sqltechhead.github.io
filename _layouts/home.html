@@ -1,6 +1,6 @@
 ---
 layout: default
-# The "line-printer report" home page.
+# The "line-printer report" home page (replaces Chirpy's paginated home).
 # Copy lives in index.md front matter: intro, about.
 ---
 
@@ -22,20 +22,19 @@ layout: default
   <div class="report-head" aria-hidden="true">
     <span><strong>{{ site.url | remove: 'https://' | remove: 'http://' | upcase }}</strong></span>
     <span class="report-head__spacer"></span>
-    <span>UPDATED {{ all_posts.first.date | date: '%d/%m/%Y' }}</span>
+    <span>EST. {{ oldest.date | date: '%Y' }}</span>
   </div>
   <div class="report-rule" aria-hidden="true"></div>
 
   <!-- Hero -->
   <section class="report-hero">
     <div class="report-hero__title">
-      <p class="report-kicker">{{ site.title | upcase }} // EST. {{ oldest.date | date: '%Y' }}</p>
       <h1 class="report-data">Data</h1>
       <span class="report-stamp" aria-hidden="true">Debunked</span>
     </div>
     <div class="report-hero__intro">
       <p>{{ page.intro }}</p>
-      <p class="report-stat">{{ all_posts.size }} posts · {{ series_names.size }} topics · since {{ oldest.date | date: '%Y' }}</p>
+      <p class="report-stat">{{ all_posts.size }} posts · last updated {{ all_posts.first.date | date: '%d %b %Y' }}</p>
     </div>
   </section>
 

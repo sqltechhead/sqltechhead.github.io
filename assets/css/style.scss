@@ -110,8 +110,9 @@ input {
   font-family: $font-type;
 }
 
-.post h1,
+.post > h1,
 .dynamic-title,
+.post-content h1,
 .post-content h2,
 #archives .year,
 .report-h2 {
@@ -121,9 +122,9 @@ input {
   letter-spacing: 0.01em;
 }
 
-.post h1,
+.post > h1,
 .dynamic-title {
-  font-size: clamp(2.6rem, 6vw, 4.75rem);
+  font-size: clamp(2.4rem, 6vw, 4.5rem);
   line-height: 0.95;
 }
 
@@ -131,8 +132,15 @@ input {
   font-size: 1.08rem;
   line-height: 1.75;
 
+  h1 {
+    font-size: 2.1rem;
+    line-height: 1.05;
+    margin-top: 2.5rem;
+  }
+
   h2 {
-    font-size: 2.2rem;
+    font-size: 1.75rem;
+    line-height: 1.1;
     border-bottom: 2px solid $ink;
     padding-bottom: 0.25rem;
   }
@@ -316,7 +324,6 @@ footer {
 
 .report {
   padding-top: 1.25rem;
-  background-image: repeating-linear-gradient(180deg, $bar 0, $bar 64px, $paper 64px, $paper 128px);
 
   section {
     padding: 0 0.25rem;
@@ -372,13 +379,7 @@ footer {
   }
 }
 
-.report-kicker {
-  margin: 0 0 0.4rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-}
-
-.report-data {
+#core-wrapper .report-data {
   margin: 0;
   font-family: $font-display;
   font-weight: 400;
@@ -419,7 +420,7 @@ footer {
   padding-bottom: 4.5rem !important;
 }
 
-.report-h2 {
+#core-wrapper .report-h2 {
   margin: 0 0 1.25rem;
   font-size: clamp(2.5rem, 5vw, 4rem);
   line-height: 1;
@@ -450,22 +451,22 @@ footer {
     border-bottom: 1px dashed $rule;
   }
 
+  td:first-child,
+  th:first-child {
+    padding-left: 0.75rem;
+  }
+
+  tbody tr:nth-child(odd) {
+    background: $bar;
+  }
+
   td a {
     text-decoration: underline;
   }
 }
 
 .report-latest-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 1rem;
   margin-bottom: 1rem;
-
-  .report-h2 {
-    flex: 1;
-    margin: 0;
-  }
 }
 
 .report-filters {
@@ -510,12 +511,16 @@ footer {
   border-top: 2px solid $ink;
 }
 
+.report-row:nth-child(odd of :not([hidden])) a {
+  background: $bar;
+}
+
 .report-row a {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   gap: 0.25rem 1.5rem;
-  padding: 1.2rem 0;
+  padding: 1.2rem 0.75rem;
   border-bottom: 1px dashed $rule !important;
   text-decoration: none;
 }

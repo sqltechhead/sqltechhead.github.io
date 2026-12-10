@@ -1,5 +1,5 @@
 ---
-layout: report-home
+layout: home
 title: sqlTechHead
 # Home page copy. The posts, series and counts are generated from _posts.
 intro: >-
