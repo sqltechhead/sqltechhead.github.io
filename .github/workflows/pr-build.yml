@@ -32,3 +32,10 @@ jobs:
         run: |
           grep -q 'class="report-data"' _site/index.html
           grep -q 'Series index' _site/index.html
+
+      - name: Upload the built site for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: site-preview
+          path: _site
+          retention-days: 7
