@@ -1,0 +1,12 @@
+# Maps a post category to the series it is listed under on the home page.
+# A post joins the first of its categories that appears here; anything
+# unmapped falls back to its first category.
+Clickhouse: ClickHouse
+CosmosDB: CosmosDB
+SQL: SQL Server
+BigQuery: BigQuery
+Python: Python
+Databricks: Databricks & Azure DevOps
+YamlPipelines: Databricks & Azure DevOps
+MongoDB: MongoDB
+API: Tools

@@ -1,0 +1,147 @@
+---
+layout: default
+# The "line-printer report" home page.
+# Copy lives in index.md front matter: intro, pen_note, about.
+---
+
+{% assign all_posts = site.posts | where_exp: 'p', 'p.hidden != true' %}
+{% assign oldest = all_posts | last %}
+
+<!-- Work out the series list, newest series first -->
+{% assign series_names = '' | split: '' %}
+{% for p in all_posts %}
+  {% include series-of.html post=p %}
+  {% unless series_names contains series_name %}
+    {% assign series_names = series_names | push: series_name %}
+  {% endunless %}
+{% endfor %}
+
+<div class="row">
+<div id="core-wrapper" class="col-12 report">
+
+  <div class="report-head" aria-hidden="true">
+    <span><strong>REPORT: {{ site.url | remove: 'https://' | remove: 'http://' | upcase }}</strong></span>
+    <span>RUN: {{ site.time | date: '%d/%m/%Y' }}</span>
+    <span class="report-head__spacer"></span>
+    <span>PAGE 001</span>
+  </div>
+  <div class="report-rule" aria-hidden="true"></div>
+
+  <!-- Hero -->
+  <section class="report-hero">
+    <div class="report-hero__title">
+      <p class="report-kicker">{{ site.title | upcase }} // EST. {{ oldest.date | date: '%Y' }}</p>
+      <h1 class="report-data">Data</h1>
+      <span class="report-stamp" aria-hidden="true">Debunked</span>
+    </div>
+    <div class="report-hero__intro">
+      <p>{{ page.intro }}</p>
+      <p class="report-pen">{{ all_posts.size }} {{ page.pen_note | default: 'posts &amp; counting' }} ↓</p>
+    </div>
+  </section>
+
+  <!-- Series index -->
+  <section class="report-section" id="series">
+    <h2 class="report-h2">Series index</h2>
+    <div class="report-table-wrap">
+      <table class="report-table">
+        <thead>
+          <tr><th>Job</th><th>Series</th><th>Posts</th><th>Years</th><th>Start with</th></tr>
+        </thead>
+        <tbody>
+          {% assign job = 0 %}
+          {% for name in series_names %}
+            {% assign items = '' | split: '' %}
+            {% for p in all_posts %}
+              {% include series-of.html post=p %}
+              {% if series_name == name %}
+                {% assign items = items | push: p %}
+              {% endif %}
+            {% endfor %}
+            {% if items.size > 1 %}
+              {% assign job = job | plus: 1 %}
+              {% assign first_post = items | last %}
+              {% assign y1 = first_post.date | date: '%Y' %}
+              {% assign y2 = items.first.date | date: '%Y' %}
+              <tr>
+                <td>J{% if job < 10 %}0{% endif %}{{ job }}</td>
+                <td><strong>{{ name }}</strong></td>
+                <td>{{ items.size }}</td>
+                <td>{{ y1 }}{% if y1 != y2 %}–{{ y2 | slice: 2, 2 }}{% endif %}</td>
+                <td><a href="{{ first_post.url | relative_url }}">{{ first_post.title }}</a></td>
+              </tr>
+            {% endif %}
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="report-pen report-pen--tilt">↑ new here? start at the top — it's the freshest</p>
+  </section>
+
+  <!-- Latest output -->
+  <section class="report-section" id="latest">
+    <div class="report-latest-head">
+      <h2 class="report-h2">Latest output</h2>
+      <div class="report-filters" role="group" aria-label="Filter posts by series">
+        <span class="report-filters__label">WHERE series =</span>
+        <button type="button" class="report-key is-on" data-filter="*">ALL</button>
+        {% for name in series_names limit: 4 %}
+          <button type="button" class="report-key" data-filter="{{ name | slugify }}">{{ name | upcase }}</button>
+        {% endfor %}
+      </div>
+    </div>
+    <ol class="report-rows">
+      {% for p in all_posts %}
+        {% include series-of.html post=p %}
+        <li class="report-row" data-index="{{ forloop.index }}" data-series="{{ series_name | slugify }}"{% if forloop.index > 8 %} hidden{% endif %}>
+          <a href="{{ p.url | relative_url }}">
+            <span class="report-row__date">{{ p.date | date: '%d/%m/%Y' }}</span>
+            <span class="report-row__title">{{ p.title }}</span>
+            <span class="report-row__series">[{{ series_name | upcase }}]</span>
+          </a>
+        </li>
+      {% endfor %}
+    </ol>
+    <p class="report-more"><a href="{{ '/archives/' | relative_url }}">&gt;&gt; FULL ARCHIVE: {{ all_posts.size }} RECORDS</a></p>
+  </section>
+
+  <!-- About -->
+  <section class="report-section report-about" id="about">
+    <div class="report-card">
+      <img src="{{ '/assets/images/Dan.jpeg' | relative_url }}" alt="{{ site.social.name }}" class="report-card__photo" loading="lazy">
+      <dl>
+        <dt>NAME</dt><dd><strong>{{ site.social.name }}</strong></dd>
+        {% for line in page.about.card %}
+          <dt>{{ line[0] | upcase }}</dt><dd>{{ line[1] }}</dd>
+        {% endfor %}
+      </dl>
+    </div>
+    <div class="report-about__text">
+      <p>{{ page.about.text }}</p>
+      <p class="report-buttons">
+        <a class="report-btn report-btn--ink" href="https://github.com/{{ site.github.username }}">GITHUB</a>
+        <a class="report-btn" href="{{ '/feed.xml' | relative_url }}">SUBSCRIBE (RSS)</a>
+      </p>
+    </div>
+  </section>
+
+  <p class="report-end">*** END OF REPORT ***</p>
+</div>
+</div>
+
+<script>
+  /* Series filter for "Latest output" */
+  (function () {
+    var keys = document.querySelectorAll('.report-key');
+    var rows = document.querySelectorAll('.report-row');
+    keys.forEach(function (key) {
+      key.addEventListener('click', function () {
+        var f = key.getAttribute('data-filter');
+        keys.forEach(function (k) { k.classList.toggle('is-on', k === key); });
+        rows.forEach(function (r) {
+          r.hidden = f === '*' ? Number(r.getAttribute('data-index')) > 8 : r.getAttribute('data-series') !== f;
+        });
+      });
+    });
+  })();
+</script>

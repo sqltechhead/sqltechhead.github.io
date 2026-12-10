@@ -1,0 +1,13 @@
+{%- comment -%}
+  Sets `series_name` for include.post using _data/series.yml.
+{%- endcomment -%}
+{%- assign series_name = nil -%}
+{%- for cat in include.post.categories -%}
+  {%- if site.data.series[cat] -%}
+    {%- assign series_name = site.data.series[cat] -%}
+    {%- break -%}
+  {%- endif -%}
+{%- endfor -%}
+{%- unless series_name -%}
+  {%- assign series_name = include.post.categories.first | default: 'Misc' -%}
+{%- endunless -%}
