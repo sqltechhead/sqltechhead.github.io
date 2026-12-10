@@ -19,6 +19,30 @@ In-depth technical write-ups on databases and data platforms, from fundamentals 
 
 ---
 
+## 👀 A quick tour
+
+<table>
+  <tr>
+    <td width="72%"><img src="docs/screenshots/home-desktop.png" alt="Home page on desktop" /></td>
+    <td width="28%"><img src="docs/screenshots/home-mobile.png" alt="Home page on a phone" /></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Home: series and latest posts, generated from <code>_posts</code></sub></td>
+    <td align="center"><sub>The same page on a phone</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/post-desktop.png" alt="A post page" /></td>
+    <td><img src="docs/screenshots/post-mobile.png" alt="A post on a phone" /></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>A post: typewriter body, bold headings, contents on the right</sub></td>
+    <td align="center"><sub>Posts on a phone</sub></td>
+  </tr>
+</table>
+
+> [!NOTE]
+> These screenshots are taken from the real build. To refresh them, run **Actions → Update README screenshots**, or add the `screenshots` label to a pull request.
+
 ## 📚 Series
 
 Posts are grouped into series and listed oldest-first, so each one reads from first install to the internals.
