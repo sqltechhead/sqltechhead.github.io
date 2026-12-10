@@ -25,6 +25,13 @@ jobs:
           pages=$(find dist/posts -name index.html | wc -l)
           echo "posts: $posts, pages: $pages"
           test "$posts" -eq "$pages"
+      - name: Check every image a post links to exists
+        run: |
+          missing=0
+          for p in $(grep -rhoE '!\[[^]]*\]\(/[^) ]+' src/content/posts | sed -E 's/.*\((.*)/\1/' | sort -u); do
+            if [ ! -f "public$p" ]; then echo "::error::Missing image $p (paths are case-sensitive)"; missing=1; fi
+          done
+          exit $missing
       - uses: actions/upload-artifact@v4
         with:
           name: site-preview
