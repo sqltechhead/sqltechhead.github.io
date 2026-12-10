@@ -10,7 +10,7 @@ categories: [Clickhouse, Internals]
 
 Materialized views in ClickHouse allow you to store data in a separate table with a different **sort order**, **primary key**, **aggregation**, or **structure**. They are automatically updated in near real-time based on changes to the source table.
 
-##How They Work
+## How They Work
 
 *   Data is **pushed** from the source table to the materialized view whenever new data is inserted or existing data is modified.
 *   The **source table** is defined by the `FROM` clause in the materialized view's query. Only inserts into this table will trigger updates to the materialized view.

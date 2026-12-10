@@ -13,9 +13,9 @@ In ClickHouse, a **Part** (short for partition) is a unit of table data stored
     
 *   **`Primary.idx`**: An index file that stores the primary key for the first row of each granule. This index is kept in memory and is sorted for efficient access.
     
-![Clickhouse1](/assets/images/Clickhouse1.png){: .dark .w-75 .normal }
+![Clickhouse1](/assets/images/clickhouse1.png){: .dark .w-75 .normal }
 
-##Notes:
+## Notes:
 
 *   When querying a table using a filter on the primary key, ClickHouse uses `Primary.idx` to identify which parts or granules contain relevant data.
 *   If filtering by the primary key isn't possible and no other indexes exist, ClickHouse must scan the entire table.
@@ -28,7 +28,7 @@ In ClickHouse, a **Part** (short for partition) is a unit of table data stored
 
 When ingesting data in real time, ClickHouse continuously creates new parts. These parts are typically small, resulting in a large number of files. Since processing many small files can degrade performance, ClickHouse runs a background process that merges adjacent parts into larger ones. This continues until parts reach a maximum size of approximately **150 GB** (several billion rows). Old files are deleted as part of this background optimization.
 
-![Clickhouse2](/assets/images/Clickhouse2.png){: .dark .w-75 .normal }
+![Clickhouse2](/assets/images/clickhouse2.png){: .dark .w-75 .normal }
 
 ## Notes:
 
