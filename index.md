@@ -3,14 +3,14 @@ layout: report-home
 title: sqlTechHead
 # Home page copy. The posts, series and counts are generated from _posts.
 intro: >-
-  Notes from a DBA turned data engineer. Query engines, cloud warehouses and
-  the pipelines in between — printed out, marked up and explained properly.
-pen_note: posts &amp; counting
+  In-depth technical write-ups on databases and data platforms — SQL Server,
+  ClickHouse, Databricks, BigQuery and CosmosDB — from fundamentals to internals.
 about:
   card:
-    role: Data engineer (ex-DBA)
+    role: Data engineer
     stack: Databricks, ClickHouse, Azure, Terraform
   text: >-
-    I started on SQL Server and PowerShell. This blog is where I learn the next
-    thing in public — and debunk what I got wrong the first time.
+    Data engineer with a background in SQL Server administration. I use this
+    blog to document how data technologies work under the hood, with worked
+    examples you can run yourself.
 ---

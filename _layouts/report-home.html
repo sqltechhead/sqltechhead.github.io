@@ -1,7 +1,7 @@
 ---
 layout: default
 # The "line-printer report" home page.
-# Copy lives in index.md front matter: intro, pen_note, about.
+# Copy lives in index.md front matter: intro, about.
 ---
 
 {% assign all_posts = site.posts | where_exp: 'p', 'p.hidden != true' %}
@@ -20,10 +20,9 @@ layout: default
 <div id="core-wrapper" class="col-12 report">
 
   <div class="report-head" aria-hidden="true">
-    <span><strong>REPORT: {{ site.url | remove: 'https://' | remove: 'http://' | upcase }}</strong></span>
-    <span>RUN: {{ site.time | date: '%d/%m/%Y' }}</span>
+    <span><strong>{{ site.url | remove: 'https://' | remove: 'http://' | upcase }}</strong></span>
     <span class="report-head__spacer"></span>
-    <span>PAGE 001</span>
+    <span>UPDATED {{ all_posts.first.date | date: '%d/%m/%Y' }}</span>
   </div>
   <div class="report-rule" aria-hidden="true"></div>
 
@@ -36,17 +35,17 @@ layout: default
     </div>
     <div class="report-hero__intro">
       <p>{{ page.intro }}</p>
-      <p class="report-pen">{{ all_posts.size }} {{ page.pen_note | default: 'posts &amp; counting' }} ↓</p>
+      <p class="report-stat">{{ all_posts.size }} posts · {{ series_names.size }} topics · since {{ oldest.date | date: '%Y' }}</p>
     </div>
   </section>
 
-  <!-- Series index -->
+  <!-- Series -->
   <section class="report-section" id="series">
-    <h2 class="report-h2">Series index</h2>
+    <h2 class="report-h2">Series</h2>
     <div class="report-table-wrap">
       <table class="report-table">
         <thead>
-          <tr><th>Job</th><th>Series</th><th>Posts</th><th>Years</th><th>Start with</th></tr>
+          <tr><th>#</th><th>Series</th><th>Posts</th><th>Years</th><th>Start with</th></tr>
         </thead>
         <tbody>
           {% assign job = 0 %}
@@ -64,7 +63,7 @@ layout: default
               {% assign y1 = first_post.date | date: '%Y' %}
               {% assign y2 = items.first.date | date: '%Y' %}
               <tr>
-                <td>J{% if job < 10 %}0{% endif %}{{ job }}</td>
+                <td>{% if job < 10 %}0{% endif %}{{ job }}</td>
                 <td><strong>{{ name }}</strong></td>
                 <td>{{ items.size }}</td>
                 <td>{{ y1 }}{% if y1 != y2 %}–{{ y2 | slice: 2, 2 }}{% endif %}</td>
@@ -75,15 +74,14 @@ layout: default
         </tbody>
       </table>
     </div>
-    <p class="report-pen report-pen--tilt">↑ new here? start at the top — it's the freshest</p>
   </section>
 
-  <!-- Latest output -->
+  <!-- Latest posts -->
   <section class="report-section" id="latest">
     <div class="report-latest-head">
-      <h2 class="report-h2">Latest output</h2>
+      <h2 class="report-h2">Latest posts</h2>
       <div class="report-filters" role="group" aria-label="Filter posts by series">
-        <span class="report-filters__label">WHERE series =</span>
+        <span class="report-filters__label">Filter</span>
         <button type="button" class="report-key is-on" data-filter="*">ALL</button>
         {% for name in series_names limit: 4 %}
           <button type="button" class="report-key" data-filter="{{ name | slugify }}">{{ name | upcase }}</button>
@@ -102,7 +100,7 @@ layout: default
         </li>
       {% endfor %}
     </ol>
-    <p class="report-more"><a href="{{ '/archives/' | relative_url }}">&gt;&gt; FULL ARCHIVE: {{ all_posts.size }} RECORDS</a></p>
+    <p class="report-more"><a href="{{ '/archives/' | relative_url }}">View all {{ all_posts.size }} posts →</a></p>
   </section>
 
   <!-- About -->
@@ -125,12 +123,11 @@ layout: default
     </div>
   </section>
 
-  <p class="report-end">*** END OF REPORT ***</p>
 </div>
 </div>
 
 <script>
-  /* Series filter for "Latest output" */
+  /* Series filter for "Latest posts" */
   (function () {
     var keys = document.querySelectorAll('.report-key');
     var rows = document.querySelectorAll('.report-row');

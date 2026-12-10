@@ -1,7 +1,7 @@
 ---
 ---
 
-@import url('https://fonts.googleapis.com/css2?family=Anton&family=Caveat:wght@600;700&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Rubik+Dirt&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Anton&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Rubik+Dirt&display=swap');
 
 /*
   If the number of TAB files has changed, the following variable is required.
@@ -27,7 +27,6 @@ $desk-2: #2a3832;
 
 $font-type: 'Courier Prime', 'Courier New', monospace;
 $font-display: 'Anton', 'Impact', sans-serif;
-$font-pen: 'Caveat', cursive;
 $font-stamp: 'Rubik Dirt', 'Impact', sans-serif;
 
 html:not([data-mode]),
@@ -176,11 +175,11 @@ input {
   }
 
   .site-subtitle {
-    font-family: $font-pen;
+    font-family: $font-type;
     font-style: normal !important;
-    font-size: 1.35rem;
-    color: #f0b8b2;
-    transform: rotate(-2deg);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    font-size: 0.8rem;
   }
 
   ul li.nav-item a.nav-link span {
@@ -406,19 +405,14 @@ footer {
   pointer-events: none;
 }
 
-.report-pen {
-  margin: 0;
-  font-family: $font-pen;
-  font-size: 1.9rem;
-  line-height: 1.1;
-  color: $red;
-  transform: rotate(-2deg);
-
-  &--tilt {
-    margin-top: 0.9rem;
-    font-size: 1.7rem;
-    transform: rotate(-1.5deg);
-  }
+.report-stat {
+  margin: 1.25rem 0 0;
+  padding-top: 0.75rem;
+  border-top: 1px dashed $ink;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 .report-section {
@@ -624,13 +618,6 @@ footer {
     background: $ink;
     color: $paper !important;
   }
-}
-
-.report-end {
-  text-align: center;
-  letter-spacing: 0.15em;
-  border-top: 1px dashed $ink;
-  padding-top: 1.25rem;
 }
 
 @media all and (max-width: 576px) {

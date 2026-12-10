@@ -31,7 +31,7 @@ jobs:
       - name: Check the home page rendered
         run: |
           grep -q 'class="report-data"' _site/index.html
-          grep -q 'Series index' _site/index.html
+          grep -q 'Latest posts' _site/index.html
 
       - name: Upload the built site for review
         uses: actions/upload-artifact@v4

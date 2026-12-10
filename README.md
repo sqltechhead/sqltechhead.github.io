@@ -5,7 +5,7 @@
 # sqlTechHead
 
 **Data, debunked.**<br/>
-Notes from a DBA turned data engineer: query engines, cloud warehouses and the pipelines in between.
+In-depth technical write-ups on databases and data platforms, from fundamentals to internals.
 
 [![Deploy](https://github.com/sqltechhead/sqltechhead.github.io/actions/workflows/pages-deploy.yml/badge.svg)](https://github.com/sqltechhead/sqltechhead.github.io/actions/workflows/pages-deploy.yml)
 [![Read the blog](https://img.shields.io/badge/read-sqltechhead.github.io-c8281e?logo=githubpages&logoColor=white)](https://sqltechhead.github.io)
@@ -19,38 +19,36 @@ Notes from a DBA turned data engineer: query engines, cloud warehouses and the p
 
 ---
 
-## 🖨️ The series index
+## 📚 Series
 
 Posts are grouped into series and listed oldest-first, so each one reads from first install to the internals.
 
-| Job | Series | Posts | Years | Start with |
+| # | Series | Posts | Years | Start with |
 |:---:|--------|:-----:|:-----:|------------|
-| J01 | **ClickHouse** | 6 | 2025 | Storage in ClickHouse |
-| J02 | **CosmosDB** | 7 | 2022 | Introduction To CosmosDB |
-| J03 | **SQL Server** | 6 | 2020–23 | Isolation Levels |
-| J04 | **BigQuery** | 5 | 2022–24 | Introduction To BigQuery |
-| J05 | **Python** | 6 | 2022 | Python Getting Started |
-| J06 | **Databricks & Azure DevOps** | 4 | 2023 | Introduction To Databricks |
+| 01 | **ClickHouse** | 6 | 2025 | Storage in ClickHouse |
+| 02 | **CosmosDB** | 7 | 2022 | Introduction To CosmosDB |
+| 03 | **SQL Server** | 6 | 2020–23 | Isolation Levels |
+| 04 | **BigQuery** | 5 | 2022–24 | Introduction To BigQuery |
+| 05 | **Python** | 6 | 2022 | Python Getting Started |
+| 06 | **Databricks & Azure DevOps** | 4 | 2023 | Introduction To Databricks |
 
 Plus one-offs on MongoDB replica sets and Postman. The home page builds this table itself from the posts, so it never goes stale.
 
 ## ✨ The design
 
-The site is styled as a **line-printer report**: green-bar fan-fold paper, tractor-feed edges, a typewriter face and red-pen notes in the margin.
+The site is styled after a **line-printer report**: green-bar fan-fold paper, tractor-feed edges and a typewriter face.
 
 | Element | What it is |
 |---------|------------|
 | 🟩 Green-bar paper | The home page is printed on alternating green and white bands, with sprocket holes down both edges |
 | 🟥 Rubber stamps | "DEBUNKED" across the headline. Tip, note, warning and danger callouts are stamped in red |
-| ✍️ Red pen | Handwritten notes in Caveat, like a DBA marking up a print-out |
-| ⌨️ Typewriter keys | The "Latest output" list filters by series with `WHERE series =` keys |
+| ⌨️ Filter keys | The latest posts list filters by series |
 | 🧾 Figures | Code blocks are boxed print-outs with a hard ink shadow |
 
 | Typeface | Used for |
 |----------|----------|
 | [Anton](https://fonts.google.com/specimen/Anton) | Headlines |
 | [Courier Prime](https://fonts.google.com/specimen/Courier+Prime) | Body text, tables and navigation |
-| [Caveat](https://fonts.google.com/specimen/Caveat) | Red-pen notes |
 | [Rubik Dirt](https://fonts.google.com/specimen/Rubik+Dirt) | Rubber stamps |
 
 ## 🚀 Running locally
@@ -87,7 +85,7 @@ tags: [clickhouse]                    # optional
 | To change… | Edit |
 |------------|------|
 | Which series a category belongs to | `_data/series.yml` |
-| The home page intro, pen note and About card | front matter in `index.md` |
+| The home page intro and About card | front matter in `index.md` |
 | The home page layout | `_layouts/report-home.html` |
 | Colours, fonts and the printout styling | `assets/css/style.scss` |
 | Site title, tagline, socials | `_config.yml` |
@@ -121,5 +119,5 @@ tags: [clickhouse]                    # optional
 ---
 
 <div align="center">
-<sub>*** END OF REPORT *** · © Daniel Connolly</sub>
+<sub>© Daniel Connolly</sub>
 </div>
