@@ -1,0 +1,37 @@
+---
+import Page from '../layouts/Page.astro';
+import PostList from '../components/PostList.astro';
+import { getPosts } from '../lib/posts';
+const posts = await getPosts();
+const years = [...new Set(posts.map((p) => p.data.date.getUTCFullYear()))];
+---
+<Page title="All posts" lede={`${posts.length} posts since ${years.at(-1)}, newest first.`}>
+  {years.map((y) => (
+    <section class="year">
+      <h2>{y}</h2>
+      <PostList posts={posts.filter((p) => p.data.date.getUTCFullYear() === y)} columns={false} />
+    </section>
+  ))}
+</Page>
+
+<style>
+  .year {
+    max-width: 780px;
+    display: grid;
+    grid-template-columns: 120px 1fr;
+    gap: 8px 32px;
+    padding: 24px 0;
+    border-top: 2px dashed var(--line);
+  }
+  h2 {
+    font-size: 32px;
+    font-weight: 800;
+    color: var(--yellow);
+    padding-top: 12px;
+  }
+  @media (max-width: 640px) {
+    .year {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,14 @@
+---
+import Page from '../../layouts/Page.astro';
+import TermIndex from '../../components/TermIndex.astro';
+import { getTerms } from '../../lib/terms';
+const toTerms = (list: Awaited<ReturnType<typeof getTerms>>) =>
+  list.map((t) => ({ name: t.name, slug: t.slug, count: t.posts.length }));
+const tags = toTerms(await getTerms('tags'));
+// Posts mostly use categories rather than tags, so list both here.
+const categories = toTerms(await getTerms('categories'));
+---
+<Page title="Topics">
+  {tags.length > 0 && <TermIndex base="/tags/" terms={tags} />}
+  <TermIndex base="/categories/" terms={categories} />
+</Page>

@@ -1,0 +1,81 @@
+---
+import Page from '../../layouts/Page.astro';
+import { getSeries, postUrl, formatDate } from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const series = await getSeries();
+  return series.map((s) => ({ params: { slug: s.slug }, props: { s } }));
+}
+const { s } = Astro.props;
+---
+<Page title={s.name} lede={s.blurb}>
+  <ol class="parts" style={`--c: ${s.color}`}>
+    {s.posts.map((p, i) => (
+      <li>
+        <a href={postUrl(p)} class="lift">
+          <span class="n" aria-hidden="true">{i + 1}</span>
+          <span class="text">
+            <span class="title">{p.data.title}</span>
+            <span class="meta">{formatDate(p.data.date)}</span>
+          </span>
+        </a>
+      </li>
+    ))}
+  </ol>
+  <p><a href="/series/" class="back">← All series</a></p>
+</Page>
+
+<style>
+  .parts {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    max-width: 780px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .parts a {
+    display: flex;
+    gap: 18px;
+    align-items: center;
+    padding: 18px 22px;
+    background: var(--panel);
+    border-radius: var(--wobble-a);
+    text-decoration: none;
+  }
+  .n {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 14px 18px 12px 16px;
+    background: var(--c);
+    color: var(--bg);
+    font-family: var(--font-hand);
+    font-weight: 800;
+    font-size: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform: rotate(-4deg);
+  }
+  .text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .title {
+    font-size: 20px;
+    font-weight: 700;
+  }
+  .meta {
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .back {
+    display: inline-block;
+    margin-top: 32px;
+    padding: 10px 0;
+    font-weight: 700;
+  }
+</style>

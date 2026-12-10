@@ -1,0 +1,59 @@
+---
+import { SITE } from '../lib/site';
+---
+<section class="about container" id="about">
+  <div class="box">
+    <img src="/assets/images/Dan.jpeg" alt="Daniel Connolly" width="140" height="140" loading="lazy" />
+    <div class="text">
+      <h2>Hi, I'm Daniel</h2>
+      <p>I'm a data engineer with a background in SQL Server administration, working with Databricks, ClickHouse, Azure and Terraform. I write these posts to explain how things work, with diagrams and examples you can run.</p>
+    </div>
+    <div class="links">
+      <a class="btn" href={SITE.github}>GitHub</a>
+      <a class="btn" href="/feed.xml">RSS feed</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .about {
+    padding-bottom: 40px;
+  }
+  .box {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 32px;
+    align-items: center;
+    padding: 36px;
+    background: var(--panel);
+    border-radius: 30px 12px 28px 14px / 14px 28px 12px 30px;
+  }
+  img {
+    width: 140px;
+    height: 140px;
+    flex: none;
+    object-fit: cover;
+    border-radius: 48% 52% 46% 54% / 52% 46% 54% 48%;
+    border: 3px solid var(--yellow);
+  }
+  .text {
+    flex: 1 1 380px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  h2 {
+    font-size: 30px;
+    font-weight: 800;
+  }
+  p {
+    margin: 0;
+    color: var(--text-2);
+  }
+  .links {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+</style>

@@ -1,0 +1,108 @@
+---
+import Page from '../layouts/Page.astro';
+---
+<Page title="Search">
+  <form class="search" role="search" onsubmit="return false">
+    <label for="q" class="sr-only">Search posts</label>
+    <input id="q" type="search" placeholder="Try “partitioning”, “joins” or “Terraform”" autocomplete="off" autofocus />
+  </form>
+  <p id="status" class="status" aria-live="polite"></p>
+  <ul id="results" class="results"></ul>
+</Page>
+
+<script>
+  type Entry = { title: string; url: string; date: string; series: string; color: string; topics: string; text: string };
+  const input = document.querySelector<HTMLInputElement>('#q')!;
+  const list = document.querySelector<HTMLUListElement>('#results')!;
+  const status = document.querySelector<HTMLParagraphElement>('#status')!;
+  let index: Entry[] = [];
+
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+
+  function run() {
+    const words = input.value.toLowerCase().split(/\s+/).filter(Boolean);
+    const params = new URLSearchParams(location.search);
+    if (words.length) params.set('q', input.value); else params.delete('q');
+    history.replaceState(null, '', `${location.pathname}${params.size ? `?${params}` : ''}`);
+    if (!words.length) { list.innerHTML = ''; status.textContent = ''; return; }
+    const scored = index
+      .map((e) => {
+        const title = e.title.toLowerCase();
+        const meta = `${e.series} ${e.topics}`.toLowerCase();
+        const text = e.text.toLowerCase();
+        let score = 0;
+        for (const w of words) {
+          if (title.includes(w)) score += 10;
+          else if (meta.includes(w)) score += 5;
+          else if (text.includes(w)) score += 1;
+          else return { e, score: 0 };
+        }
+        return { e, score };
+      })
+      .filter((r) => r.score > 0)
+      .sort((a, b) => b.score - a.score);
+    status.textContent = `${scored.length} ${scored.length === 1 ? 'post' : 'posts'} found`;
+    list.innerHTML = scored
+      .map(({ e }) => `<li><a href="${e.url}"><span class="dot" style="background:${e.color}"></span><span><strong>${esc(e.title)}</strong><small>${e.date} · ${esc(e.series)}</small></span></a></li>`)
+      .join('');
+  }
+
+  fetch('/search-index.json')
+    .then((r) => r.json())
+    .then((data: Entry[]) => {
+      index = data;
+      input.value = new URLSearchParams(location.search).get('q') ?? '';
+      run();
+    });
+  input.addEventListener('input', run);
+</script>
+
+<style>
+  .search input {
+    width: 100%;
+    max-width: 780px;
+    height: 60px;
+    padding: 0 22px;
+    font: 20px var(--font-body);
+    color: var(--text);
+    background: var(--panel);
+    border: 2.5px solid var(--line);
+    border-radius: var(--wobble-a);
+  }
+  .search input:focus {
+    outline: none;
+    border-color: var(--yellow);
+  }
+  .status {
+    color: var(--muted);
+    min-height: 1.6em;
+  }
+  .results {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    max-width: 780px;
+  }
+  .results :global(a) {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    padding: 14px 0;
+    text-decoration: none;
+  }
+  .results :global(.dot) {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    margin-top: 7px;
+    border-radius: 48% 52% 46% 54%;
+  }
+  .results :global(strong) {
+    display: block;
+    font-size: 20px;
+  }
+  .results :global(small) {
+    color: var(--muted);
+    font-size: 14px;
+  }
+</style>

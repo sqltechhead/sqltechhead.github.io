@@ -1,0 +1,24 @@
+---
+import Page from '../../layouts/Page.astro';
+import SeriesCard from '../../components/SeriesCard.astro';
+import { getSeries } from '../../lib/posts';
+const series = await getSeries();
+const years = (s: (typeof series)[number]) => {
+  const a = s.posts[0].data.date.getUTCFullYear();
+  const b = s.posts.at(-1)!.data.date.getUTCFullYear();
+  return a === b ? `${a}` : `${a}–${String(b).slice(2)}`;
+};
+---
+<Page title="Series" lede="Each series starts with the basics and works up to the internals. Read them in order.">
+  <div class="grid">
+    {series.map((s) => <SeriesCard series={s} count={s.posts.length} years={years(s)} />)}
+  </div>
+</Page>
+
+<style>
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
+    gap: 26px;
+  }
+</style>
