@@ -125,7 +125,7 @@ Callouts use the same syntax as before:
 | Post page layout | `src/pages/posts/[slug].astro` |
 | The hand-drawn diagram | `src/components/IndexSeekDiagram.astro` |
 | Colours, fonts and post styling | `src/styles/global.css` |
-| About page | `src/pages/about.astro` |
+| About page (bio, skills, job history) | `src/pages/about.astro` |
 
 ## 🧱 Under the hood
 
@@ -150,8 +150,6 @@ Callouts use the same syntax as before:
 │   ├── plugins/                 # remark plugin for callouts
 │   └── styles/global.css
 ├── public/assets/images/        # post images
-├── public/about/                # the Plotly skills graph
-├── scripts/skills-graph/        # the Python that makes the skills graph
 ├── docs/screenshots/            # README images (not published)
 └── .github/workflows/           # deploy, PR build check, screenshots
 ```

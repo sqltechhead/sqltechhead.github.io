@@ -4,7 +4,8 @@ import { SITE } from '../lib/site';
 const skills: [string, 'Beginner' | 'Adequate' | 'Proficient'][] = [
   ['Microsoft SQL Server', 'Proficient'],
   ['Powershell', 'Proficient'],
-  ['Python', 'Beginner'],
+  ['Python', 'Adequate'],
+  ['ClickHouse', 'Adequate'],
   ['Google Big Query', 'Beginner'],
   ['Azure Devops', 'Proficient'],
   ['Microsoft Azure', 'Proficient'],
@@ -14,7 +15,8 @@ const skills: [string, 'Beginner' | 'Adequate' | 'Proficient'][] = [
   ['Javascript', 'Beginner'],
 ];
 const jobs = [
-  ['Senior SQL Database Administrator', 'dotdigital', 'July 2022 – Present'],
+  ['Senior Data Engineer', '', 'January 2026 – Present'],
+  ['Senior SQL Database Administrator', 'dotdigital', 'July 2022 – December 2025'],
   ['SQL Database Administrator', 'dotdigital', 'September 2018 – July 2022'],
   ['Junior SQL Database Administrator', 'Wonga', 'August 2017 – September 2018'],
   ['Junior SQL Database Administrator', 'Capita', 'January 2016 – August 2017'],
@@ -41,14 +43,10 @@ const jobs = [
         </tbody>
       </table>
 
-      <h3>Skills graph</h3>
-      <p>Using Python and Plotly I put together a graph to outline all my key skills and improvements over the years.</p>
-      <iframe class="graph" src="/about/skills-graph.html" title="Skills graph" loading="lazy"></iframe>
-
       <h2>Job experience</h2>
       <ul class="jobs">
         {jobs.map(([role, company, when]) => (
-          <li><strong>{role}</strong> @ {company}<br /><span>{when}</span></li>
+          <li><strong>{role}</strong>{company && <> @ {company}</>}<br /><span>{when}</span></li>
         ))}
       </ul>
 
@@ -75,13 +73,6 @@ const jobs = [
     flex: 1 1 520px;
     min-width: 0;
     max-width: 780px;
-  }
-  .graph {
-    width: 100%;
-    height: 520px;
-    border: 2.5px solid var(--line);
-    border-radius: var(--wobble-a);
-    background: #fff;
   }
   .jobs {
     list-style: none;
