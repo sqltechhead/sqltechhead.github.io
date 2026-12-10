@@ -1,20 +1,26 @@
 name: Update README screenshots
 
-# Run by hand (Actions → Update README screenshots → Run workflow).
 # Builds the site, screenshots the key pages with Playwright and commits
-# them to docs/screenshots/ on the branch you pick.
+# them to docs/screenshots/. Run it either way:
+#   - Actions → Update README screenshots → Run workflow (on any branch)
+#   - add the `screenshots` label to a pull request (commits to the PR branch)
 on:
   workflow_dispatch:
+  pull_request:
+    types: [labeled]
 
 permissions:
   contents: write
 
 jobs:
   screenshots:
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'screenshots'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
 
       - name: Setup Ruby
         uses: ruby/setup-ruby@v1
