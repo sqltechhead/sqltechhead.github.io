@@ -15,7 +15,7 @@ const skills: [string, 'Beginner' | 'Adequate' | 'Proficient'][] = [
   ['Javascript', 'Beginner'],
 ];
 const jobs = [
-  ['Senior Data Engineer', '', 'January 2026 – Present'],
+  ['Senior Data Engineer', 'dotdigital', 'January 2026 – Present'],
   ['Senior SQL Database Administrator', 'dotdigital', 'July 2022 – December 2025'],
   ['SQL Database Administrator', 'dotdigital', 'September 2018 – July 2022'],
   ['Junior SQL Database Administrator', 'Wonga', 'August 2017 – September 2018'],
@@ -26,7 +26,9 @@ const jobs = [
   <div class="about">
     <img src="/assets/images/Dan.jpeg" alt="Daniel Connolly" width="250" height="250" />
     <div class="prose">
-      <p>I have more than 7 years experience working as a DBA, my main skills revolve around SQL and SQL Automation with powershell. Recently i have been trying to increase my skillset by learning python in my own time as well as Databricks in work time. With the continual improvements with Cloud SAAS products such as Azure SQL Database it is likely that the DBA role as we know it will slowly move to different products while always having SQL as a base. Its an exciting time, and learning new products will help with transitions into these areas.</p>
+      <p>I'm a Senior Data Engineer at dotdigital, where I build and run data pipelines on Azure. Day to day that means Databricks (Lakeflow declarative pipelines and Unity Catalog), ClickHouse Cloud, Event Hubs and Terraform, all deployed through Azure DevOps.</p>
+
+      <p>Before moving into data engineering I spent ten years as a SQL Server DBA, at Capita, Wonga and then dotdigital. That background still shapes how I work: I like to understand what a database is actually doing under the hood, and that's what this blog is about. Each series starts with the basics and works through to the internals, with examples you can run yourself.</p>
 
       <h2>Skills</h2>
       <table>
@@ -46,7 +48,7 @@ const jobs = [
       <h2>Job experience</h2>
       <ul class="jobs">
         {jobs.map(([role, company, when]) => (
-          <li><strong>{role}</strong>{company && <> @ {company}</>}<br /><span>{when}</span></li>
+          <li><strong>{role}</strong> @ {company}<br /><span>{when}</span></li>
         ))}
       </ul>
 
