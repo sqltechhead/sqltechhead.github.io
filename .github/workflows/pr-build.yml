@@ -1,0 +1,32 @@
+name: PR build check
+
+# Builds the site on every pull request, so nothing broken reaches master.
+on:
+  pull_request:
+    branches: ["master"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Check every post was built
+        run: |
+          posts=$(find src/content/posts -name '*.md' | wc -l)
+          pages=$(find dist/posts -name index.html | wc -l)
+          echo "posts: $posts, pages: $pages"
+          test "$posts" -eq "$pages"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site-preview
+          path: dist
+          retention-days: 7

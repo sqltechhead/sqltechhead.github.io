@@ -1,0 +1,234 @@
+---
+import 'katex/dist/katex.min.css';
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { getPosts, getSeries, seriesOf, postUrl, formatDate, readingTime, slugify, type Post } from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  const series = await getSeries();
+  return posts.map((post) => {
+    const s = series.find((x) => x.slug === seriesOf(post).slug)!;
+    return { params: { slug: post.id }, props: { post, parts: s.posts } };
+  });
+}
+
+interface Props { post: Post; parts: Post[] }
+const { post, parts } = Astro.props;
+const { Content } = await render(post);
+const s = seriesOf(post);
+const i = parts.findIndex((p) => p.id === post.id);
+const prev = parts[i - 1];
+const next = parts[i + 1];
+const isSeries = s.slug !== 'more' && parts.length > 1;
+const description = post.data.description ?? `${post.data.title} — part of the ${s.name} series on sqlTechHead.`;
+---
+<Base title={post.data.title} description={description}>
+  <div class="layout container">
+    <article>
+      <header class="post-head" style={`--c: ${s.color}`}>
+        <a class="chip" href={`/series/${s.slug}/`}>
+          <span class="dot" aria-hidden="true"></span>
+          {isSeries ? `${s.name} · part ${i + 1} of ${parts.length}` : s.name}
+        </a>
+        <h1>{post.data.title}</h1>
+        <p class="meta">
+          <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+          <span aria-hidden="true">·</span>
+          <span>{readingTime(post.body)} min read</span>
+        </p>
+      </header>
+
+      <div class="prose">
+        <Content />
+      </div>
+
+      {(post.data.tags.length > 0 || post.data.categories.length > 0) && (
+        <p class="tags">
+          {post.data.categories.map((t) => <a href={`/categories/${slugify(t)}/`}>#{t}</a>)}
+          {post.data.tags.map((t) => <a href={`/tags/${slugify(t)}/`}>#{t}</a>)}
+        </p>
+      )}
+
+      {isSeries && (
+        <nav class="pager" aria-label="Series navigation">
+          {prev ? (
+            <a href={postUrl(prev)} class="lift"><span>← Previous</span><strong>{prev.data.title}</strong></a>
+          ) : <span />}
+          {next ? (
+            <a href={postUrl(next)} class="lift next"><span>Next →</span><strong>{next.data.title}</strong></a>
+          ) : <span />}
+        </nav>
+      )}
+    </article>
+
+    {isSeries && (
+      <aside class="series-box" style={`--c: ${s.color}`} aria-label={`${s.name} series`}>
+        <p class="box-title">{s.name} series</p>
+        <ol>
+          {parts.map((p, n) => (
+            <li>
+              <a href={postUrl(p)} aria-current={p.id === post.id ? 'page' : undefined}>
+                <span class="n">{n + 1}</span>
+                <span>{p.data.title}</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </aside>
+    )}
+  </div>
+</Base>
+
+<style>
+  .layout {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 48px;
+    align-items: flex-start;
+    padding-top: 24px;
+  }
+  article {
+    flex: 999 1 600px;
+    min-width: 0;
+    max-width: 780px;
+  }
+  .post-head {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-bottom: 36px;
+  }
+  .chip {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border: 2px solid var(--c);
+    border-radius: 14px 10px 16px 12px;
+    color: var(--c);
+    font-weight: 700;
+    font-size: 15px;
+    text-decoration: none;
+  }
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--c);
+  }
+  h1 {
+    font-size: clamp(2.3rem, 5vw, 3.6rem);
+    font-weight: 800;
+    line-height: 1.08;
+  }
+  .meta {
+    margin: 0;
+    display: flex;
+    gap: 10px;
+    color: var(--muted);
+    font-size: 16px;
+  }
+  /* Most posts open by repeating their title as a heading; the page header already shows it */
+  .prose > :global(h1:first-child) {
+    display: none;
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    margin: 48px 0 0;
+  }
+  .tags a {
+    color: var(--muted);
+    font-size: 15px;
+    padding: 6px 0;
+  }
+  .pager {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    gap: 16px;
+    margin-top: 32px;
+  }
+  .pager a {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 20px 22px;
+    background: var(--panel);
+    border-radius: var(--wobble-a);
+    text-decoration: none;
+  }
+  .pager .next {
+    text-align: right;
+  }
+  .pager span {
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .pager strong {
+    font-family: var(--font-hand);
+    font-size: 19px;
+  }
+  .series-box {
+    flex: 1 1 260px;
+    max-width: 320px;
+    min-width: 0;
+    padding: 22px;
+    background: var(--panel);
+    border: 2.5px solid var(--c);
+    border-radius: var(--wobble-a);
+  }
+  .box-title {
+    margin: 0 0 10px;
+    font-family: var(--font-hand);
+    font-weight: 800;
+    font-size: 20px;
+    color: var(--c);
+  }
+  ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  ol a {
+    display: flex;
+    gap: 12px;
+    padding: 8px 0;
+    font-size: 15px;
+    line-height: 1.4;
+    color: var(--text-2);
+    text-decoration: none;
+  }
+  ol a:hover {
+    color: var(--text);
+  }
+  ol a[aria-current='page'] {
+    color: var(--text);
+    font-weight: 700;
+  }
+  .n {
+    flex: none;
+    width: 24px;
+    height: 24px;
+    border-radius: 9px 12px 8px 11px;
+    border: 2px solid var(--c);
+    color: var(--c);
+    font-family: var(--font-hand);
+    font-weight: 800;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  [aria-current='page'] .n {
+    background: var(--c);
+    color: var(--bg);
+  }
+  @media (max-width: 1000px) {
+    .series-box {
+      max-width: none;
+    }
+  }
+</style>

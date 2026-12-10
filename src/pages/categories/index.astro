@@ -1,0 +1,9 @@
+---
+import Page from '../../layouts/Page.astro';
+import TermIndex from '../../components/TermIndex.astro';
+import { getTerms } from '../../lib/terms';
+const terms = (await getTerms('categories')).map((t) => ({ name: t.name, slug: t.slug, count: t.posts.length }));
+---
+<Page title="Topics">
+  <TermIndex base="/categories/" terms={terms} />
+</Page>

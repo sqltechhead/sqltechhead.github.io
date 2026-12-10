@@ -1,0 +1,14 @@
+---
+import Page from '../../layouts/Page.astro';
+import PostList from '../../components/PostList.astro';
+import { getTerms } from '../../lib/terms';
+
+export async function getStaticPaths() {
+  const terms = await getTerms('tags');
+  return terms.map((t) => ({ params: { slug: t.slug }, props: { t } }));
+}
+const { t } = Astro.props;
+---
+<Page title={`#${t.name}`} lede={`${t.posts.length} ${t.posts.length === 1 ? 'post' : 'posts'}`}>
+  <PostList posts={t.posts} />
+</Page>

@@ -1,0 +1,99 @@
+---
+import Page from '../layouts/Page.astro';
+import { SITE } from '../lib/site';
+const skills: [string, 'Beginner' | 'Adequate' | 'Proficient'][] = [
+  ['Microsoft SQL Server', 'Proficient'],
+  ['Powershell', 'Proficient'],
+  ['Python', 'Beginner'],
+  ['Google Big Query', 'Beginner'],
+  ['Azure Devops', 'Proficient'],
+  ['Microsoft Azure', 'Proficient'],
+  ['Azure Devops Yaml Pipelines', 'Proficient'],
+  ['MongoDB', 'Adequate'],
+  ['C#', 'Beginner'],
+  ['Javascript', 'Beginner'],
+];
+const jobs = [
+  ['Senior SQL Database Administrator', 'dotdigital', 'July 2022 – Present'],
+  ['SQL Database Administrator', 'dotdigital', 'September 2018 – July 2022'],
+  ['Junior SQL Database Administrator', 'Wonga', 'August 2017 – September 2018'],
+  ['Junior SQL Database Administrator', 'Capita', 'January 2016 – August 2017'],
+];
+---
+<Page title="About">
+  <div class="about">
+    <img src="/assets/images/Dan.jpeg" alt="Daniel Connolly" width="250" height="250" />
+    <div class="prose">
+      <p>I have more than 7 years experience working as a DBA, my main skills revolve around SQL and SQL Automation with powershell. Recently i have been trying to increase my skillset by learning python in my own time as well as Databricks in work time. With the continual improvements with Cloud SAAS products such as Azure SQL Database it is likely that the DBA role as we know it will slowly move to different products while always having SQL as a base. Its an exciting time, and learning new products will help with transitions into these areas.</p>
+
+      <h2>Skills</h2>
+      <table>
+        <thead><tr><th>Skill</th><th>Beginner</th><th>Adequate</th><th>Proficient</th></tr></thead>
+        <tbody>
+          {skills.map(([name, level]) => (
+            <tr>
+              <td>{name}</td>
+              <td>{level === 'Beginner' ? '✓' : ''}</td>
+              <td>{level === 'Adequate' ? '✓' : ''}</td>
+              <td>{level === 'Proficient' ? '✓' : ''}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      <h3>Skills graph</h3>
+      <p>Using Python and Plotly I put together a graph to outline all my key skills and improvements over the years.</p>
+      <iframe class="graph" src="/about/skills-graph.html" title="Skills graph" loading="lazy"></iframe>
+
+      <h2>Job experience</h2>
+      <ul class="jobs">
+        {jobs.map(([role, company, when]) => (
+          <li><strong>{role}</strong> @ {company}<br /><span>{when}</span></li>
+        ))}
+      </ul>
+
+      <p>Find me on <a href={SITE.github}>GitHub</a> or email <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.</p>
+    </div>
+  </div>
+</Page>
+
+<style>
+  .about {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 40px;
+    align-items: flex-start;
+  }
+  .about > img {
+    width: 250px;
+    height: 250px;
+    object-fit: cover;
+    border-radius: 48% 52% 46% 54% / 52% 46% 54% 48%;
+    border: 3px solid var(--yellow);
+  }
+  .prose {
+    flex: 1 1 520px;
+    min-width: 0;
+    max-width: 780px;
+  }
+  .graph {
+    width: 100%;
+    height: 520px;
+    border: 2.5px solid var(--line);
+    border-radius: var(--wobble-a);
+    background: #fff;
+  }
+  .jobs {
+    list-style: none;
+    padding: 0;
+  }
+  .jobs span {
+    color: var(--muted);
+    font-size: 16px;
+  }
+  td:not(:first-child),
+  th:not(:first-child) {
+    text-align: center;
+    color: var(--yellow);
+  }
+</style>

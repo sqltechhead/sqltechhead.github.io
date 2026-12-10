@@ -1,0 +1,137 @@
+---
+// Hand-drawn diagram: an index seek going root → branch → leaf → row.
+// "Trace the lookup" toggles data-traced, and the CSS below does the rest.
+---
+<figure class="seek" data-traced="false">
+  <svg role="img" aria-label="Hand-drawn diagram: a query goes from the table, through a B-tree index, to one row" viewBox="0 0 520 360" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <g stroke="#3A3F66" stroke-width="2">
+      <path d="M28 60c40-1.5 100 1 150-.6M27 92c50 .8 101-.5 151 .4M29 124c49-.6 99 .7 149-.3M28 156c50 .5 100-.8 150 .2M28 188c50-.4 101 .6 150-.2" />
+      <path d="M27 28c-.8 54 1 110 .3 162M178 29c1 52-.8 108 .5 160M78 29c-.5 54 .6 106-.2 160M128 30c.4 52-.5 106 .3 159" />
+      <path d="M26 28c52-1.5 101 1 152-.4" />
+    </g>
+    <path class="row" d="M30 126.5c48 2 98-1.5 146 .5v29c-50 1-98-1.5-146 .5z" stroke="none" />
+    <text x="28" y="214" class="label">table</text>
+
+    <g class="hot" stroke-width="2.6">
+      <path class="dashed" d="M196 106c26-6 44-18 62-40" />
+      <path d="M250 62l9 3-1 9" />
+    </g>
+
+    <g stroke="#F3EEE6" stroke-width="2.2">
+      <path class="node" d="M282 34c26-1.5 54 1 80-.4.6 11-.8 22 .4 32-28 1-54-1-80 .5-.8-11 .6-21-.4-32z" />
+      <path d="M226 128c22-.8 46 .9 68-.3.5 11-.6 21 .3 31-23 .8-45-.9-68 .4-.6-10 .5-21-.3-31z" />
+      <path class="node" d="M346 126c24-1 46 1 70-.4.5 11-.7 22 .4 32-24 1-47-1-70 .5-.7-11 .6-22-.4-32z" />
+      <path d="M300 68c-12 22-30 40-44 58" stroke="#6B6890" />
+      <path class="hot" d="M342 68c12 20 22 38 36 56" />
+      <path d="M300 216c22-.6 44 .8 66-.3.5 10-.5 20 .3 30-22 .8-44-.8-66 .3-.5-10 .4-20-.3-30z" stroke="#6B6890" />
+      <path class="node leaf" d="M394 216c22-.6 44 .8 66-.3.5 10-.5 20 .3 30-22 .8-44-.8-66 .3-.5-10 .4-20-.3-30z" />
+      <path d="M370 160c-12 18-26 38-38 54" stroke="#6B6890" />
+      <path class="hot" d="M392 160c10 18 22 36 34 54" />
+    </g>
+    <text x="300" y="24" class="label">index (B-tree)</text>
+
+    <g class="hot" stroke-width="2.6">
+      <path class="dashed" d="M426 252c2 26-14 50-44 62" />
+      <path d="M390 306l-9 8 11 3" />
+    </g>
+    <path class="result" d="M226 300c48-1.5 100 1 150-.5.8 14-.6 27 .4 40-50 1.2-100-1-150 .5-.7-14 .5-26-.4-40z" stroke="#F3EEE6" stroke-width="2.2" />
+    <text x="246" y="326" class="result-text before">which row?</text>
+    <text x="246" y="326" class="result-text after">found: 1 row</text>
+  </svg>
+  <div class="controls">
+    <button type="button" class="trace">Trace the lookup</button>
+    <figcaption>
+      <span class="before">How an index seek finds one row without scanning the table.</span>
+      <span class="after">Root → branch → leaf, then straight to the row.</span>
+    </figcaption>
+  </div>
+</figure>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.seek').forEach((fig) => {
+    const btn = fig.querySelector<HTMLButtonElement>('.trace')!;
+    btn.addEventListener('click', () => {
+      const on = fig.dataset.traced !== 'true';
+      fig.dataset.traced = String(on);
+      btn.textContent = on ? 'Reset' : 'Trace the lookup';
+    });
+  });
+</script>
+
+<style>
+  .seek {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  svg {
+    width: 100%;
+    height: auto;
+  }
+  .label {
+    fill: var(--muted);
+    font-family: var(--font-hand);
+    font-size: 16px;
+  }
+  .hot {
+    stroke: #6b6890;
+    transition: stroke 0.4s;
+  }
+  .dashed {
+    stroke-dasharray: 6 7;
+  }
+  .row {
+    fill: transparent;
+    transition: fill 0.4s 0.6s;
+  }
+  .node {
+    fill: none;
+    transition: fill 0.4s;
+  }
+  .result {
+    fill: none;
+    transition: fill 0.4s 0.8s;
+  }
+  .result-text {
+    font-family: var(--font-hand);
+    font-size: 17px;
+    font-weight: 600;
+    fill: var(--muted);
+  }
+  .after {
+    display: none;
+  }
+  [data-traced='true'] .hot { stroke: var(--yellow); }
+  [data-traced='true'] .dashed { stroke-dasharray: none; }
+  [data-traced='true'] .node { fill: rgba(255, 200, 87, 0.18); }
+  [data-traced='true'] .leaf { fill: rgba(255, 200, 87, 0.32); }
+  [data-traced='true'] .row { fill: rgba(255, 200, 87, 0.28); }
+  [data-traced='true'] .result { fill: var(--yellow); }
+  [data-traced='true'] .result-text { fill: var(--bg); }
+  [data-traced='true'] .before { display: none; }
+  [data-traced='true'] .after { display: inline; }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+  }
+  .trace {
+    min-height: 44px;
+    padding: 0 18px;
+    border: 2px solid var(--yellow);
+    color: var(--yellow);
+    background: transparent;
+    font: 700 15px var(--font-body);
+    border-radius: 12px 18px 10px 16px;
+    cursor: pointer;
+  }
+  figcaption {
+    font-size: 15px;
+    color: var(--muted);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hot, .row, .node, .result { transition: none; }
+  }
+</style>
