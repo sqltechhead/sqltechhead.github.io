@@ -1,12 +1,16 @@
 ---
 import Base from '../layouts/Base.astro';
-import IndexSeekDiagram from '../components/IndexSeekDiagram.astro';
+import SqlHero from '../components/SqlHero.astro';
 import SeriesCard from '../components/SeriesCard.astro';
-import PostList from '../components/PostList.astro';
+import PostCard from '../components/PostCard.astro';
 import AboutBox from '../components/AboutBox.astro';
-import { getPosts, getSeries, postUrl } from '../lib/posts';
+import { getPosts, getSeries, postUrl, seriesOf } from '../lib/posts';
 
 const posts = await getPosts();
+const heroRows = posts.slice(0, 3).map((p) => {
+  const s = seriesOf(p);
+  return { title: p.data.title, series: s.name, href: postUrl(p), color: s.color };
+});
 const series = (await getSeries()).filter((s) => s.slug !== 'more');
 const years = (s: (typeof series)[number]) => {
   const a = s.posts[0].data.date.getUTCFullYear();
@@ -25,7 +29,7 @@ const years = (s: (typeof series)[number]) => {
       </div>
     </div>
     <div class="art">
-      <IndexSeekDiagram />
+      <SqlHero rows={heroRows} />
     </div>
   </section>
 
@@ -41,7 +45,9 @@ const years = (s: (typeof series)[number]) => {
 
   <section class="container block" id="latest">
     <h2 class="section-title">Latest posts</h2>
-    <PostList posts={posts.slice(0, 8)} />
+    <div class="cards">
+      {posts.slice(0, 6).map((p) => <PostCard post={p} />)}
+    </div>
     <a href="/archives/" class="more">See all {posts.length} posts →</a>
   </section>
 
@@ -102,11 +108,16 @@ const years = (s: (typeof series)[number]) => {
     gap: 26px;
   }
   #latest .section-title {
-    margin-bottom: 16px;
+    margin-bottom: 36px;
+  }
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+    gap: 36px 28px;
   }
   .more {
     display: inline-block;
-    margin-top: 16px;
+    margin-top: 28px;
     padding: 12px 0;
     font-weight: 700;
     color: var(--yellow);

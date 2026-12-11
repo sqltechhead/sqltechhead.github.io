@@ -2,6 +2,8 @@
 import 'katex/dist/katex.min.css';
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import ReadingProgress from '../../components/ReadingProgress.astro';
+import Highlighter from '../../components/Highlighter.astro';
 import { getPosts, getSeries, seriesOf, postUrl, formatDate, readingTime, slugify, type Post } from '../../lib/posts';
 
 export async function getStaticPaths() {
@@ -24,6 +26,8 @@ const isSeries = s.slug !== 'more' && parts.length > 1;
 const description = post.data.description ?? `${post.data.title} — part of the ${s.name} series on sqlTechHead.`;
 ---
 <Base title={post.data.title} description={description}>
+  <ReadingProgress />
+  <Highlighter />
   <div class="layout container">
     <article>
       <header class="post-head" style={`--c: ${s.color}`}>

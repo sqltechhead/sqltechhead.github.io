@@ -1,6 +1,8 @@
 ---
 import Page from '../../layouts/Page.astro';
 import { getSeries, postUrl, formatDate } from '../../lib/posts';
+import IndexSeekDiagram from '../../components/IndexSeekDiagram.astro';
+import MedallionDoodle from '../../components/MedallionDoodle.astro';
 
 export async function getStaticPaths() {
   const series = await getSeries();
@@ -9,6 +11,13 @@ export async function getStaticPaths() {
 const { s } = Astro.props;
 ---
 <Page title={s.name} lede={s.blurb}>
+  {s.slug === 'sql-server' && <div class="art"><IndexSeekDiagram /></div>}
+  {s.slug === 'databricks' && (
+    <figure class="art">
+      <MedallionDoodle />
+      <figcaption>How data moves through a lakehouse: bronze, silver, gold.</figcaption>
+    </figure>
+  )}
   <ol class="parts" style={`--c: ${s.color}`}>
     {s.posts.map((p, i) => (
       <li>
@@ -26,6 +35,16 @@ const { s } = Astro.props;
 </Page>
 
 <style>
+  .art {
+    max-width: 640px;
+    margin: 0 0 40px;
+  }
+  figcaption {
+    margin-top: 8px;
+    font-family: var(--font-hand);
+    font-size: 16px;
+    color: var(--muted);
+  }
   .parts {
     list-style: none;
     margin: 0;

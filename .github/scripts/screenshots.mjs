@@ -23,7 +23,7 @@ async function shot(path, file, viewport, { fullPage = true, click } = {}) {
 }
 
 await shot('/', 'home.png', desktop);
-await shot('/', 'home-traced.png', desktop, { fullPage: false, click: '.trace' });
+await shot('/series/sql-server/', 'home-traced.png', desktop, { fullPage: false, click: '.trace' });
 await shot('/', 'home-mobile.png', phone);
 await shot('/posts/ProjectionsInClickhouse/', 'post.png', desktop, { fullPage: false });
 await shot('/posts/ProjectionsInClickhouse/', 'post-mobile.png', phone, { fullPage: false });

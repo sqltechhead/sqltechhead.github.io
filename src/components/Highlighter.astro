@@ -1,0 +1,16 @@
+---
+// Draws the marker highlight on <mark> elements in a post as they scroll into view.
+// In a post's Markdown, write: <mark>the one line you want people to remember</mark>
+---
+<script>
+  const marks = document.querySelectorAll('.prose mark');
+  if (marks.length && 'IntersectionObserver' in window) {
+    document.documentElement.classList.add('hl-ready');
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+      }
+    }, { threshold: 0.8 });
+    marks.forEach((m) => io.observe(m));
+  }
+</script>

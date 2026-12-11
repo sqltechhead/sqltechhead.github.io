@@ -1,0 +1,159 @@
+---
+// Home page hero: a terminal that types a query, then the real latest posts drop in as result rows.
+// Without JS, or with reduced motion, it shows the finished query and results straight away.
+import { highlightSql } from '../lib/sql-highlight';
+
+interface Row { title: string; series: string; href: string; color: string }
+interface Props { rows: Row[] }
+const { rows } = Astro.props;
+const sql = `SELECT title, series\nFROM sqltechhead.posts\nORDER BY published DESC\nLIMIT ${rows.length};`;
+---
+<div class="term" data-sql={sql} role="img" aria-label="A SQL query that returns the latest posts">
+  <div class="top" aria-hidden="true"><i></i><i></i><i></i><span>sqltechhead.sql</span></div>
+  <pre class="q" set:html={highlightSql(sql)} />
+  <table class="res">
+    <thead><tr><th>title</th><th>series</th></tr></thead>
+    <tbody>
+      {rows.map((r) => (
+        <tr>
+          <td><a href={r.href}>{r.title}</a></td>
+          <td style={`color: ${r.color}`}>{r.series}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  <span class="note" aria-hidden="true">↖ fresh off the press</span>
+</div>
+
+<style>
+  .term {
+    position: relative;
+    background: var(--panel);
+    border: 2.5px solid var(--text);
+    border-radius: var(--wobble-a);
+    box-shadow: 8px 9px 0 var(--yellow-dark);
+    transform: rotate(-1deg);
+    overflow: hidden;
+  }
+  .top {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 12px 16px;
+    border-bottom: 2px solid var(--line);
+  }
+  .top i {
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    border: 2px solid var(--text);
+  }
+  .top i:nth-child(1) { background: #ff8a7a; }
+  .top i:nth-child(2) { background: var(--yellow); }
+  .top i:nth-child(3) { background: #86e3c4; }
+  .top span {
+    margin-left: auto;
+    font-family: var(--font-hand);
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .q {
+    margin: 0;
+    padding: 18px 20px 10px;
+    font: 16px/1.6 var(--font-mono);
+    min-height: 7.4em;
+    white-space: pre-wrap;
+    color: var(--text);
+  }
+  .q :global(.kw) { color: var(--yellow); font-weight: 700; }
+  .q :global(.str) { color: #8db8ff; }
+  .q :global(.num) { color: #ff8a7a; }
+  .q :global(.caret) {
+    display: inline-block;
+    width: 0.55em;
+    height: 1.1em;
+    background: var(--text);
+    vertical-align: -0.2em;
+    animation: blink 1s steps(1) infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+  .res {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    font: 15px var(--font-mono);
+    margin-bottom: 30px;
+  }
+  .res th,
+  .res td {
+    text-align: left;
+    padding: 9px 20px;
+    border-top: 1.5px dashed var(--line);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .res th { color: var(--muted); font-weight: 400; }
+  .res th:last-child, .res td:last-child { width: 32%; }
+  .res a { text-decoration: none; }
+  .res a:hover { color: var(--yellow); }
+  .note {
+    position: absolute;
+    right: 18px;
+    bottom: 4px;
+    font-family: var(--font-hand);
+    font-weight: 600;
+    font-size: 17px;
+    color: var(--yellow);
+    transform: rotate(-3deg);
+  }
+  /* Animation states, switched on by the script */
+  .anim .res tbody tr { opacity: 0; transform: translateY(-12px) rotate(-2deg); }
+  .anim .res tbody tr.in { animation: drop 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) forwards; }
+  .anim .note { opacity: 0; transition: opacity 0.4s; }
+  .anim .note.in { opacity: 1; }
+  .anim.typing .res { visibility: hidden; }
+  @keyframes drop { to { opacity: 1; transform: none; } }
+  @media (max-width: 640px) {
+    .q { font-size: 14px; padding: 16px 16px 8px; }
+    .res { font-size: 13px; }
+    .res th, .res td { padding: 8px 14px; }
+    .res th:last-child, .res td:last-child { width: 40%; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .term { transform: none; }
+  }
+</style>
+
+<script>
+  import { highlightSql } from '../lib/sql-highlight';
+
+  const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+  async function play(term: HTMLElement) {
+    const sql = term.dataset.sql!;
+    const q = term.querySelector('.q')!;
+    const rows = [...term.querySelectorAll('.res tbody tr')];
+    const note = term.querySelector('.note')!;
+    term.classList.add('anim');
+    while (true) {
+      term.classList.add('typing');
+      note.classList.remove('in');
+      rows.forEach((r) => r.classList.remove('in'));
+      for (let i = 1; i <= sql.length; i++) {
+        q.innerHTML = highlightSql(sql.slice(0, i)) + '<span class="caret"></span>';
+        await wait(sql[i - 1] === '\n' ? 220 : 45);
+      }
+      q.innerHTML = highlightSql(sql);
+      await wait(400);
+      term.classList.remove('typing');
+      for (const r of rows) { r.classList.add('in'); await wait(260); }
+      note.classList.add('in');
+      await wait(6000);
+    }
+  }
+
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.querySelectorAll<HTMLElement>('.term[data-sql]').forEach(play);
+  }
+</script>

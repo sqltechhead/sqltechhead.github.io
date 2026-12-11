@@ -27,7 +27,7 @@ Illustrated explanations of how databases and data platforms work under the hood
     <td width="28%"><img src="docs/screenshots/home-mobile.png" alt="Home page on a phone" /></td>
   </tr>
   <tr>
-    <td align="center"><sub>Home: a hand-drawn index seek you can trace, the series and the latest posts</sub></td>
+    <td align="center"><sub>Home: a SQL terminal that types out the latest posts, the series and taped-on post cards</sub></td>
     <td align="center"><sub>The same page on a phone</sub></td>
   </tr>
   <tr>
@@ -57,7 +57,11 @@ Plus one-off posts on MongoDB replica sets and Postman.
 
 | Feature | Where |
 |---------|-------|
-| ✏️ Hand-drawn diagrams | The home page index-seek diagram: press **Trace the lookup** |
+| ⌨️ Animated SQL hero | The home page terminal types a query, then the latest posts drop in as results |
+| ✏️ Hand-drawn diagrams | `/series/sql-server/`: the index-seek diagram (press **Trace the lookup**); `/series/databricks/`: the bronze → silver → gold doodle |
+| 📌 Taped-on post cards | Latest posts on the home page lift and tilt on hover |
+| 〰️ Squiggly links and highlighter | Links in posts go wavy on hover; `<mark>text</mark>` in a post is highlighted as it scrolls into view |
+| 📊 Reading progress | Posts show a progress bar and a "rows scanned" pill |
 | 📖 Series navigation | Every post shows its part number, the whole series and next/previous links |
 | 🔍 Search | `/search/` searches titles, topics and post text |
 | 🏷️ Topics | `/categories/` and `/tags/` |
@@ -123,7 +127,8 @@ Callouts use the same syntax as before:
 | Site title, description, GitHub link, analytics | `src/lib/site.ts` |
 | Home page | `src/pages/index.astro` |
 | Post page layout | `src/pages/posts/[slug].astro` |
-| The hand-drawn diagram | `src/components/IndexSeekDiagram.astro` |
+| The hand-drawn diagrams | `src/components/IndexSeekDiagram.astro`, `src/components/MedallionDoodle.astro` |
+| Animations (hero, cards, reading progress, highlighter) | `src/components/SqlHero.astro`, `PostCard.astro`, `ReadingProgress.astro`, `Highlighter.astro` |
 | Colours, fonts and post styling | `src/styles/global.css` |
 | About page (bio, skills, job history) | `src/pages/about.astro` |
 

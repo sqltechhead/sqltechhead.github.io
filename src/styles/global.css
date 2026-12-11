@@ -208,14 +208,56 @@ img {
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 10'%3E%3Cpath d='M2 6c20-4 38 3 58-1s40-3 58 1' stroke='%23FFC857' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat;
 }
 
+/* Links: a straight underline that turns into a moving squiggle on hover */
 .prose a {
   color: var(--yellow);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 3px;
+  text-decoration: none;
+  padding-bottom: 3px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='6' viewBox='0 0 20 6'%3E%3Cpath d='M0 3q5-4 10 0t10 0' fill='none' stroke='%23FFC857' stroke-width='2'/%3E%3C/svg%3E") 0 100% / 0 6px repeat-x,
+    linear-gradient(var(--yellow), var(--yellow)) 0 100% / 100% 2px no-repeat;
+  transition: background-size 0.3s;
 }
 
-.prose a:hover {
+.prose a:hover,
+.prose a:focus-visible {
   color: var(--text);
+  background-size: 20px 6px, 0 2px;
+  animation: squiggle 0.6s linear infinite;
+}
+
+@keyframes squiggle {
+  to {
+    background-position: 20px 100%, 0 100%;
+  }
+}
+
+/* Highlighter: <mark> in a post. Drawn in as it scrolls into view (see Highlighter.astro) */
+.prose mark {
+  color: var(--text);
+  padding: 0 2px;
+  background: linear-gradient(transparent 50%, rgba(255, 200, 87, 0.45) 50%) 0 0 / 100% 100% no-repeat;
+}
+
+.hl-ready .prose mark {
+  background-size: 0% 100%;
+  transition: background-size 1s cubic-bezier(0.6, 0, 0.2, 1);
+}
+
+.hl-ready .prose mark.in {
+  background-size: 100% 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prose a:hover,
+  .prose a:focus-visible {
+    animation: none;
+  }
+
+  .hl-ready .prose mark {
+    background-size: 100% 100%;
+    transition: none;
+  }
 }
 
 .prose strong {

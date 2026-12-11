@@ -1,0 +1,56 @@
+---
+// Hand-drawn bronze -> silver -> gold pipeline with data dots flowing between the layers.
+// Boxes wiggle on hover. Labels and notes can be overridden.
+interface Props { labels?: [string, string, string]; notes?: [string, string, string] }
+const { labels = ['Bronze', 'Silver', 'Gold'], notes = ['raw events', 'cleaned', 'ready to query'] } = Astro.props;
+const fills = ['#E0A06E', '#CFC9DE', '#FFC857'];
+const boxes = [40, 290, 540].map((x, i) => ({ x, fill: fills[i], label: labels[i], note: notes[i] }));
+const dots = [180, 430].flatMap((x, j) => [0, 0.8, 1.6].map((d) => ({ x, fill: fills[j], delay: d + j * 0.4 })));
+---
+<svg class="medallion" viewBox="0 0 720 190" role="img" aria-label={`Data flowing from ${labels.join(' to ')}`}>
+  <defs>
+    <filter id="md-rough">
+      <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="4" />
+      <feDisplacementMap in="SourceGraphic" scale="3" />
+    </filter>
+  </defs>
+  <path class="link" d="M180 110H290" />
+  <path class="link" d="M430 110H540" />
+  {dots.map((d) => <circle class="dot" cx={d.x} cy="110" r="8" fill={d.fill} style={`animation-delay: ${d.delay}s`} />)}
+  {boxes.map((b) => (
+    <g class="box">
+      <rect x={b.x} y="65" width="140" height="90" rx="14" fill={b.fill} />
+      <text class="label" x={b.x + 70} y="106">{b.label}</text>
+      <text class="sub" x={b.x + 70} y="132">{b.note}</text>
+    </g>
+  ))}
+  <text class="hint" x="610" y="38">hover me ↓</text>
+</svg>
+
+<style>
+  .medallion { display: block; width: 100%; height: auto; }
+  .box { cursor: pointer; transform-box: fill-box; transform-origin: center; }
+  .box:hover { animation: wiggle 0.5s ease-in-out 2; }
+  @keyframes wiggle {
+    25% { transform: rotate(-4deg) scale(1.04); }
+    75% { transform: rotate(4deg) scale(1.04); }
+  }
+  rect { stroke: var(--text); stroke-width: 3; filter: url(#md-rough); }
+  text { text-anchor: middle; fill: var(--bg); font-family: var(--font-hand); }
+  .label { font-size: 21px; font-weight: 800; }
+  .sub { font-size: 15px; font-weight: 600; opacity: 0.75; }
+  .hint { fill: var(--yellow); font-size: 18px; font-weight: 600; }
+  .link { fill: none; stroke: var(--text); stroke-width: 3; stroke-dasharray: 8 8; animation: march 1s linear infinite; }
+  @keyframes march { to { stroke-dashoffset: -16; } }
+  .dot { stroke: var(--text); stroke-width: 2; opacity: 0; animation: flow 2.4s linear infinite; }
+  @keyframes flow {
+    0% { transform: translateX(0); opacity: 0; }
+    10%, 90% { opacity: 1; }
+    100% { transform: translateX(110px); opacity: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .box:hover, .link { animation: none; }
+    .dot { animation: none; opacity: 1; transform: translateX(55px); }
+    .hint { display: none; }
+  }
+</style>
