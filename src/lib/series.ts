@@ -20,6 +20,8 @@ export const SERIES: Series[] = [
     blurb: 'Tables, routines, partitioned tables and query processing.' },
   { slug: 'python', name: 'Python', mark: 'Py', color: '#C9AEFF', categories: ['Python'],
     blurb: 'Syntax, data types, functions and source control.' },
+  { slug: 'ai-at-home', name: 'AI at home', mark: 'AI', color: '#F59EC5', categories: ['AI'],
+    blurb: 'Hands-on AI projects for data engineers: coding agents, RAG, MCP, evals and more.' },
   { slug: 'databricks', name: 'Databricks', mark: 'DB', color: '#FFAA6B', categories: ['Databricks', 'YamlPipelines'],
     blurb: 'Terraform, the REST API and Azure DevOps job matrices.' },
 ];
