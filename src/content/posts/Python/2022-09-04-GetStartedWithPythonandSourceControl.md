@@ -1,5 +1,6 @@
 ---
 title: Get Started with Python and Source Control
+description: "Get your Python code into source control: Azure DevOps repos, Git, PyCharm, branches and your first pull request."
 date: 2022-09-04 19:00:00 +0000
 categories: [Python]
 ---

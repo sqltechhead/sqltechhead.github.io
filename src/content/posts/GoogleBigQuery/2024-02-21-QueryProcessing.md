@@ -1,5 +1,6 @@
 ---
 title: BigQuery - Query Processing
+description: "How BigQuery runs a query, from Dremel and the shuffle tier to lexing, catalog resolution and planning, compared with SQL Server."
 date: 2024-02-21 00:00:00 +0000
 categories: [Google Cloud, BigQuery]
 ---
@@ -20,7 +21,7 @@ All these workers grabbing and actioning data is what gives it its great perform
 ## Query Processing
 With a good high-level understanding of how Dremel works, let's move onto the Query Processing layer. You may notice that Query Processing is somewhat similar to SQL Server. An explanation of the SQL Server Internals can be found below.
 
-[SQLServer Internals](https://sqltechhead.co.uk/posts/QueryExecutionInternals/)
+[SQLServer Internals](/posts/QueryExecutionInternals/)
 
 Below is a visual representation of how Query Processing works in BigQuery.
 

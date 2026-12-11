@@ -1,5 +1,6 @@
 ---
 title: Projections in Clickhouse
+description: "ClickHouse projections: alternative sort orders and aggregations stored inside the same part, how they're maintained and their limits."
 date: 2025-09-26 13:30:00 +0000
 layout: post
 part: 3

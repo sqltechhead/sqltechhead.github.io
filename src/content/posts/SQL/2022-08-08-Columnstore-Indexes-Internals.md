@@ -1,5 +1,6 @@
 ---
 title: Columnstore Indexes Internals
+description: "Inside SQL Server columnstore indexes: row groups, delta stores, segments, and dictionary and value encoding."
 date: 2022-08-08 11:33:00 +0800
 layout: post
 categories: [SQL, SQLIndexing]

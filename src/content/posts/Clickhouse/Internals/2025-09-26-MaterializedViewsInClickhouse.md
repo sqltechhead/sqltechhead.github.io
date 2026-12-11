@@ -1,5 +1,6 @@
 ---
 title: Materialized Views in Clickhouse
+description: "How ClickHouse materialized views are fed by inserts, why deletes don't flow through, and the MergeTree engines that pair with them."
 date: 2025-09-26 13:30:00 +0000
 layout: post
 part: 4

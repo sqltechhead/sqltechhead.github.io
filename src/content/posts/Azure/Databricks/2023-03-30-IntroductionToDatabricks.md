@@ -1,5 +1,6 @@
 ---
 title: Introduction To Databricks
+description: "A quick introduction to Databricks: what the platform does, the languages it supports and how notebooks fit in."
 date: 2023-03-30
 layout: post
 categories: [Databricks]

@@ -1,5 +1,6 @@
 ---
 title: Query Execution Internals
+description: "What SQL Server does when you run a query: parser, algebrizer, optimizer, execution, and how the plan cache saves the work."
 date: 2020-02-16 19:00:00 +0000
 categories: [SQL, Internals, Performance]
 ---

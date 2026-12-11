@@ -5,6 +5,7 @@ import { unified } from '@astrojs/markdown-remark';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 import remarkCallouts from './src/plugins/remark-callouts.mjs';
+import rehypeLazyImages from './src/plugins/rehype-lazy-images.mjs';
 
 export default defineConfig({
   site: 'https://sqltechhead.github.io',
@@ -16,7 +17,7 @@ export default defineConfig({
     // unified (remark/rehype) so the maths and callout plugins can run
     processor: unified({
       remarkPlugins: [remarkMath, remarkCallouts],
-      rehypePlugins: [rehypeKatex],
+      rehypePlugins: [rehypeKatex, rehypeLazyImages],
     }),
     shikiConfig: { theme: 'tokyo-night', wrap: false },
   },

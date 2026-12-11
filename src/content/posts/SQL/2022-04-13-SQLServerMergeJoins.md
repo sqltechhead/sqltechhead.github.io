@@ -1,5 +1,6 @@
 ---
 title: SQL Server Merge Join
+description: "When a merge join is the fastest join in SQL Server, and why it needs both inputs sorted exactly the same way."
 date: 2023-04-22 07:33:00 +0000
 layout: post
 categories: [SQL, SQLPerformance]

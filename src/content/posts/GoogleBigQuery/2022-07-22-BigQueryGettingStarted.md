@@ -1,5 +1,6 @@
 ---
 title: Big Query Getting Started
+description: "Set up a free BigQuery sandbox, explore a public dataset and run your first query, including how to see what it will cost."
 date: 2022-07-22 19:00:00 +0000
 categories: [Google Cloud, BigQuery]
 ---

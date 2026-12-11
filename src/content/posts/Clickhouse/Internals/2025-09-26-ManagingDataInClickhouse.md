@@ -1,5 +1,6 @@
 ---
 title: Managing data in Clickhouse
+description: "Column-level compression codecs, LowCardinality, and TTL rules to expire, move or roll up old data in ClickHouse."
 date: 2025-09-26 13:30:00 +0000
 layout: post
 part: 6

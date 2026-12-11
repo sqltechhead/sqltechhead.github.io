@@ -1,5 +1,6 @@
 ---
 title: Python Syntax
+description: "The Python basics you need first: variables, printing, comments, if/elif/else and for and while loops."
 date: 2022-08-16 19:00:00 +0000
 categories: [Python]
 ---

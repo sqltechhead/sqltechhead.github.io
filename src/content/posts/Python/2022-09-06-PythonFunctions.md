@@ -1,5 +1,6 @@
 ---
 title: Python Functions
+description: "Defining Python functions, default parameters, and how *args and **kwargs let you pass in as many arguments as you like."
 date: 2022-09-06 19:00:00 +0000
 categories: [Python]
 ---

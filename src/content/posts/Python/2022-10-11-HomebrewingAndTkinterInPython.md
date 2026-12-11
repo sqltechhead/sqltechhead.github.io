@@ -1,5 +1,6 @@
 ---
 title: Homebrewing and Tkinter in Python
+description: "Building a home brewing recipe dashboard with Tkinter: windows, labels, entry boxes and buttons, step by step."
 date: 2022-10-11 19:00:00 +0000
 categories: [Python]
 ---

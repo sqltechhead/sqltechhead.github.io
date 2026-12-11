@@ -1,5 +1,6 @@
 ---
 title: Isolation Levels
+description: "Dirty reads, phantom reads and non-repeatable reads explained with demos, and which SQL Server isolation levels prevent each."
 date: 2020-01-21 07:33:00 +0000
 layout: post
 categories: [SQL, SQLIndexing]
