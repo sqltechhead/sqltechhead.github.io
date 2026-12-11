@@ -10,7 +10,7 @@ Google bigquery is googles Serverless data warehouse offering.
 
 - It has a built in query engine that utilizes standard SQL to make it easier for administrators to query.
 - It can query terabytes of data in seconds
-- You do not have to manage/create indexes to ensure performance
+- <mark>You do not have to manage/create indexes to ensure performance</mark>
 
 Big Query creates an easy stepping stone from an OLTP solution like SQL Server into an OLAP type solution without the need to change much of your thinking. BigQuery stores its data and tables much like a relational database system, however how it analyses and uses that data in its serverless infrastructure gives you the performance to analyze Data Warehouse type data.
 

@@ -4,7 +4,7 @@ date: 2022-08-17 19:00:00 +0000
 categories: [Python]
 ---
 ## Introduction
-Data types allow the python interpreter to validate the contents of a variable. In Python data types are by default inferred by the value you assign a variable. This means if you set a variable as 1, it will infer it as an integer. If you set it as “one” it will infer it as a string.
+Data types allow the python interpreter to validate the contents of a variable. <mark>In Python data types are by default inferred by the value you assign a variable.</mark> This means if you set a variable as 1, it will infer it as an integer. If you set it as “one” it will infer it as a string.
 
 There are 5 standard data types:
 
@@ -78,7 +78,7 @@ countries.append("Spain")
 ```
 
 ## Tuples
-Tuples are very similar to lists, they are ordered and allow duplicate values as they provide an index of all values in the tuple. The main difference between the two is that once you define a tuple you cannot add,amend or remove any item from it. Using the exact same example as the list you can see the slight difference between the two
+Tuples are very similar to lists, they are ordered and allow duplicate values as they provide an index of all values in the tuple. The main difference between the two is that <mark>once you define a tuple you cannot add,amend or remove any item from it</mark>. Using the exact same example as the list you can see the slight difference between the two
 
 ```python
 #Defining a tuple

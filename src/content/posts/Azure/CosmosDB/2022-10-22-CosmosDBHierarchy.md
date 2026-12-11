@@ -34,7 +34,7 @@ If you look at our first visual on this page you can see that containers have ma
 ![CosmosHierarchy](/assets/images/CosmosHierarchy4.png){: .dark .w-75 .normal }
 
 ## Containers
-Containers are where you set the majority of your control rules and where you control throughput. When you create a container you can set it up with either Dedicated Throughput or Shared Throughput.
+<mark>Containers are where you set the majority of your control rules and where you control throughput.</mark> When you create a container you can set it up with either Dedicated Throughput or Shared Throughput.
 
 Dedicated Throughput allows you to provision your container with a specific amount of RU/s, essentially allowing you to fine tune your load at a container level. At that level you can also enable standard or autoscale, allowing you to further configure whether or not the throughput should autoscale if it is reached.
 

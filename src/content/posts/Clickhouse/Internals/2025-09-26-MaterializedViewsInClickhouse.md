@@ -14,7 +14,7 @@ Materialized views in ClickHouse allow you to store data in a separate table wit
 
 *   Data is **pushed** from the source table to the materialized view whenever new data is inserted or existing data is modified.
 *   The **source table** is defined by the `FROM` clause in the materialized view's query. Only inserts into this table will trigger updates to the materialized view.
-*   **Deletes and updates** in the source table are **not** propagated to the materialized view.
+*   <mark>**Deletes and updates** in the source table are **not** propagated to the materialized view.</mark>
 *   Other tables referenced in the query (e.g., via joins) will not trigger updates if they change.
 
 * * *

@@ -49,7 +49,7 @@ Query Planning is the next step.
 - We have parsed our query and we know it works Syntactically
 - We have Resolved all catalogs and know all objects exist and are being used correctly. 
 
-The next step is planning how we are going to run this query. For BigQuery because it gains its performance by having worker nodes execute different aspects of the query, this step is crucial, as it will plan out what parts of the query can be handed off to what worker nodes. 
+The next step is planning how we are going to run this query. For BigQuery <mark>because it gains its performance by having worker nodes execute different aspects of the query, this step is crucial</mark>, as it will plan out what parts of the query can be handed off to what worker nodes. 
 
 ### Query Execution
 Simply it takes the plan and executes it, it is represented as the execution graph you see in the GUI

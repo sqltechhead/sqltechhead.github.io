@@ -37,7 +37,7 @@ A nested loop consists of 2 tables an outer table and an inner table.
 - Outer Table = Top table in the plan
 - Inner Table = Bottom table in the plan
 
-Usually (not always) the outer table will be the smaller table. Then for each row in the outer table it will search for its related row in the inner table. This is how SQL joins the table and brings back the rows that match. 
+Usually (not always) the outer table will be the smaller table. <mark>Then for each row in the outer table it will search for its related row in the inner table.</mark> This is how SQL joins the table and brings back the rows that match. 
 
 In our example it picks up 3 rows from the outer table, and then for each one of those rows it searches for its matches, so in total it executes 3 loops. Nice and efficient, what makes it even more efficient is that SQL is doing an Index Seek on the inner table, this means for each row in the outer table it can seek straight to the row it needs and read no un-necessary rows. 
 
@@ -64,7 +64,7 @@ ON					a.addresstypeid = b.addresstypeid
 ```
 ![UnindexedNestedLoopPlan](/assets/images/UnindexedNestedLoopPlan.png){: .dark .w-75 .normal }
 
-On the surface it looks fairly similar to the indexed nested loop other than an Index Scan rather than an Index Seek. This difference makes all the difference when it comes to performance. To see this lets look at the properties. Its read 41,068 rows to bring back 1000 thats 40,068 rows it didnt need to read to get to its needed rows. This will result in really bad performance on large tables. 
+On the surface it looks fairly similar to the indexed nested loop other than an Index Scan rather than an Index Seek. <mark>This difference makes all the difference when it comes to performance.</mark> To see this lets look at the properties. Its read 41,068 rows to bring back 1000 thats 40,068 rows it didnt need to read to get to its needed rows. This will result in really bad performance on large tables. 
 
 ![UnindexedLoopJoinInner](/assets/images/UnindexedNestedLoopInner.png){: .dark .w-75 .normal }
 

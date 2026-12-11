@@ -74,7 +74,7 @@ This will be your project window.
 
 In the bottom left select git to open your source control tab.
 
-I wont give you a tutorial on source control, but the basics is the master branch is your main branch. You should always create a new branch and merge into the master branch via a pull request.
+I wont give you a tutorial on source control, but the basics is the master branch is your main branch. <mark>You should always create a new branch and merge into the master branch via a pull request.</mark>
 
 So go ahead and create a new branch, i like to prefix mine with my initials.
 

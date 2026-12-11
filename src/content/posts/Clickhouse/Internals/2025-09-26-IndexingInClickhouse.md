@@ -12,7 +12,7 @@ ClickHouse provides several powerful features to **skip unnecessary data** dur
 Some of these techniques have already been mentioned, such as:
 *   **Projections**: Define alternative sort orders or column subsets to optimize query paths.
 *   **Aggregated Views**: Use projections or materialized views to pre-aggregate data and reduce the volume scanned at query time.
-In addition to these, ClickHouse supports **data skipping indexes**, which help the query engine avoid reading blocks of data that are guaranteed not to match the query conditions.
+In addition to these, ClickHouse supports **data skipping indexes**, which <mark>help the query engine avoid reading blocks of data that are guaranteed not to match the query conditions</mark>.
 
 * * *
 

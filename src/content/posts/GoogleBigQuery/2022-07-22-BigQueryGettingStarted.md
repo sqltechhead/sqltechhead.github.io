@@ -40,7 +40,7 @@ Click on the ellipsis next to the table and then select query. Here this will pr
 
 ![BigQuery](/assets/images/BigQueryGettingStarted5.png){: .dark .w-75 .normal }
 
-Notice it also shows you how much the query will cost you in GB in top right.
+<mark>Notice it also shows you how much the query will cost you in GB in top right.</mark>
 
 Run the query and you will be presented with the query results in the box below.
 

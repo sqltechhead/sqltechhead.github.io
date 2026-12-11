@@ -13,7 +13,7 @@ Request units in Cosmos is a unit of measurement used to quantify the expense of
 - Different types of operation have different cost
 - Different types of operations on different size documents have a different cost
 
-Below is an MS visual showing how RUs are used. They are a way to obfuscate Memory, CPU and IOPs into an easy to understand measurement allowing you to just concentrate on 1 cost rather than 3.
+Below is an MS visual showing how RUs are used. <mark>They are a way to obfuscate Memory, CPU and IOPs into an easy to understand measurement</mark> allowing you to just concentrate on 1 cost rather than 3.
 
 ![RequestUnits](/assets/images/CosmosRequestUnits.png){: .dark .w-75 .normal }
 
@@ -95,7 +95,7 @@ You will only get billed for the RUs you use in your billing period. Serverless 
 - Staging Environments – Lesser Used will generally not be used barely at all overnight when no engineers are working.
 - 9 – 5 Applications – Plenty of applications are engineered so they are only used in the working day. Meaning from 5pm-9am the next day there is no activity.
 
-When there is no activity on your system, and you are using Provisioned Throughput then you are still being charged for the RU limit you set. With Serverless you will not be billed for inactivity.
+When there is no activity on your system, and you are using Provisioned Throughput then you are still being charged for the RU limit you set. <mark>With Serverless you will not be billed for inactivity.</mark>
 
 ## Request Unit Capacity Planning
 You need to keep in mind a number of factors when trying to capacity plan how many RUs you will most likely use. If you are converting from another database technology, then you should first trace its activity and find out all the access patterns and indexing. If it’s a new process, then you need to be starting your design from scratch.

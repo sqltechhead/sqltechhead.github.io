@@ -28,7 +28,7 @@ ClickHouse supports multiple join algorithms, each optimized for different use c
 *   The **right-hand table** is fully loaded into memory and hashed.
 *   The **left-hand table** is scanned and matched against the hash.
 *   **Best used when** the right-hand table is small enough to fit in memory.
-🧠 _Tip: Always place the smaller table on the right side of the join._
+🧠 _Tip: <mark>Always place the smaller table on the right side of the join.</mark>_
 
 * * *
 

@@ -6,7 +6,7 @@ categories: [Microsoft Azure, CosmosDB]
 ---
 ## Introduction
 
-Partitioning in CosmosDB is probably the most important concept to learn if you want to create a scalable and performant system. Choosing the wrong partitioning structure will cost you timely and costly fixes down the road when you need to scale your design more.
+<mark>Partitioning in CosmosDB is probably the most important concept to learn if you want to create a scalable and performant system.</mark> Choosing the wrong partitioning structure will cost you timely and costly fixes down the road when you need to scale your design more.
 
 Cosmos uses partitioning to horizontally scale. We know that :
 
@@ -61,7 +61,7 @@ If we select the id for our partition key this will create logical partitions fo
 - Cosmos will have a limit of 30,000,000 logical partitions it can create
 - Cosmos will have a limit of 30,000,000 worker nodes it can create
 
-The above 3 examples is a very rudimentary example as to how logical partitions are chunked up and how cosmos can scale out. It shows that the more unique a partition key is then the more ability it has to scale out.
+The above 3 examples is a very rudimentary example as to how logical partitions are chunked up and how cosmos can scale out. It shows that <mark>the more unique a partition key is then the more ability it has to scale out</mark>.
 
 Example 3 sounds to be the best right? We have the ability to scale to 30 million worker nodes!
 

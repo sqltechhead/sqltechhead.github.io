@@ -59,7 +59,7 @@ Now noSQL databases will store their data as a document. Take Cosmos for an exam
 }
 ```
 
-Normalized data design isnt recommended for Cosmos it requires multiple reads as well as multiple writes to get your end result. Its fine to be used in really small use cases but it doesnt scale well in large environments.
+<mark>Normalized data design isnt recommended for Cosmos it requires multiple reads as well as multiple writes to get your end result.</mark> Its fine to be used in really small use cases but it doesnt scale well in large environments.
 
 Now the denormalized version of the above would look something like the below. See how you can all your information in one document, if you want to fine all personal details about 1 person its 1 read on 1 document. When you want to create or update details its 1 write to 1 document.
 
@@ -140,7 +140,7 @@ The above example works quite well. However you should be careful when creating 
 
 This 1 person has a big amazon habit, the document would soon get so large that performance for reading would become slow and it could even exceed the document limit. This type of application should have a normalized format, a person document and an order document and then linked.
 
-As with anything there is a trade off between read and write performance. When designing your schema you should be keeping in your mind:
+As with anything <mark>there is a trade off between read and write performance</mark>. When designing your schema you should be keeping in your mind:
 
 - What are the percentage of reads and writes?
 - Will data frequently be updated

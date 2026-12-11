@@ -67,7 +67,7 @@ If you're familiar with technologies like Databricks or Azure Synapse then an ex
 - BigTable
 - Google Drive
 
-You can create an external table which references that data. This then allows you to query the data in bigquery as you would with your native BigQuery data. Its not as fast as querying data on native storage but really makes it flexible for you to work with all your data. 
+You can create an external table which references that data. This then allows you to query the data in bigquery as you would with your native BigQuery data. <mark>Its not as fast as querying data on native storage but really makes it flexible for you to work with all your data.</mark> 
 
 ```sql
 CREATE EXTERNAL TABLE dataset.table 

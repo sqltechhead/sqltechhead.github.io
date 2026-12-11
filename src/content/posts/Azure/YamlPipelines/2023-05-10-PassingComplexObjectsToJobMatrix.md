@@ -62,7 +62,7 @@ As you can see in the below screenshot with this simple yaml code we have now be
 ![MatrixExample](/assets/images/MatrixExample.png){: .dark .w-75 .normal }
 
 ## Passing Complex Objects to matrix
-As well as defining a matrix as above, in some cases pipelines can get complicated and we may need to repeat certain matrixes across lots of jobs. Instead of repeating matrix code across multiple jobs we can actually define it as a parameter and then pass it into the matrix dynamically this allows code reuse and neatens up yaml code a hell of a lot. The best thing is, its super easy. Take a look below
+As well as defining a matrix as above, in some cases pipelines can get complicated and we may need to repeat certain matrixes across lots of jobs. <mark>Instead of repeating matrix code across multiple jobs we can actually define it as a parameter and then pass it into the matrix dynamically</mark> this allows code reuse and neatens up yaml code a hell of a lot. The best thing is, its super easy. Take a look below
 
 ```yaml
 trigger: none
