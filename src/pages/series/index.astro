@@ -11,7 +11,7 @@ const years = (s: (typeof series)[number]) => {
 ---
 <Page title="Series" lede="Each series starts with the basics and works up to the internals. Read them in order.">
   <div class="grid">
-    {series.map((s) => <SeriesCard series={s} count={s.posts.length} years={years(s)} />)}
+    {series.map((s) => <SeriesCard series={s} count={s.posts.length} years={years(s)} postIds={s.posts.map((p) => p.id)} />)}
   </div>
 </Page>
 

@@ -21,7 +21,7 @@ const { s } = Astro.props;
   <ol class="parts" style={`--c: ${s.color}`}>
     {s.posts.map((p, i) => (
       <li>
-        <a href={postUrl(p)} class="lift">
+        <a href={postUrl(p)} class="lift" data-read-id={p.id}>
           <span class="n" aria-hidden="true">{i + 1}</span>
           <span class="text">
             <span class="title">{p.data.title}</span>

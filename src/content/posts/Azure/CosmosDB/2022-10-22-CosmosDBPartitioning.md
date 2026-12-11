@@ -80,6 +80,9 @@ If we select the PostCodePrefix and PostCodeSuffix for our synthetic partition k
 - Cosmos will have a limit of 1,800,000 logical partitions it can create
 - Cosmos will have a limit of 1,800,000 worker nodes it can create
 
+
+<div class="widget" data-widget="partitions"></div>
+
 Coupled with the fact that we can predicate our data by postcode, this is a really useful partition key to use. The takeaway from these examples is that you should really ensure you know your data and your concepts before designing your partition key. I’ll leave you with some key questions to think about when designing your partition key.
 
 - How will you read your data? – A partition key ideally should be a property you predicate on frequently

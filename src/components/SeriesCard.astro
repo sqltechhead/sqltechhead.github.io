@@ -1,15 +1,16 @@
 ---
 import type { Series } from '../lib/series';
-interface Props { series: Series; count: number; years: string }
-const { series, count, years } = Astro.props;
+interface Props { series: Series; count: number; years: string; postIds?: string[] }
+const { series, count, years, postIds = [] } = Astro.props;
 ---
-<a href={`/series/${series.slug}/`} class="card lift" style={`--c: ${series.color}`}>
+<a href={`/series/${series.slug}/`} class="card lift" style={`--c: ${series.color}`} data-series-posts={postIds.join(',')}>
   <span class="head">
     <span class="mark" aria-hidden="true">{series.mark}</span>
     <span class="name">{series.name}</span>
   </span>
   <span class="blurb">{series.blurb}</span>
   <span class="meta">{count} {count === 1 ? 'post' : 'posts'} · {years} →</span>
+  <span class="progress" hidden><span class="bar"><span></span></span><span class="label"></span></span>
 </a>
 
 <style>

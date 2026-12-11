@@ -1,0 +1,95 @@
+---
+// Remembers which posts you've read (in this browser only) and shows it:
+// "3 of 6 read" bars on series cards, and ticks next to read posts in series lists.
+// A post counts as read once you've scrolled to (almost) the end of it.
+---
+<style is:global>
+  [data-read-id].is-read {
+    position: relative;
+  }
+  [data-read-id].is-read::after {
+    content: '✓ read';
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%) rotate(-4deg);
+    padding: 1px 8px;
+    font: 700 12px var(--font-hand);
+    color: var(--bg);
+    background: #86e3c4;
+    border-radius: 10px 14px 8px 12px;
+  }
+  .series-box [data-read-id].is-read::after {
+    content: '✓';
+    right: -4px;
+    padding: 0 6px;
+  }
+  .progress {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font: 600 14px var(--font-hand);
+    color: var(--c, var(--yellow));
+  }
+  .progress[hidden] {
+    display: none;
+  }
+  .progress .bar {
+    flex: 1;
+    height: 8px;
+    border-radius: 6px;
+    background: var(--panel-2);
+    overflow: hidden;
+  }
+  .progress .bar span {
+    display: block;
+    height: 100%;
+    width: var(--p, 0%);
+    background: var(--c, var(--yellow));
+    border-radius: 6px;
+    transition: width 0.8s cubic-bezier(0.3, 1.4, 0.5, 1);
+  }
+</style>
+
+<script>
+  const KEY = 'sqltechhead:read';
+  const load = (): Set<string> => {
+    try { return new Set(JSON.parse(localStorage.getItem(KEY) ?? '[]')); } catch { return new Set(); }
+  };
+  const save = (s: Set<string>) => {
+    try { localStorage.setItem(KEY, JSON.stringify([...s])); } catch { /* private mode etc. */ }
+  };
+
+  function paint() {
+    const read = load();
+    document.querySelectorAll<HTMLElement>('[data-read-id]').forEach((a) => a.classList.toggle('is-read', read.has(a.dataset.readId!)));
+    document.querySelectorAll<HTMLElement>('[data-series-posts]').forEach((card) => {
+      const ids = (card.dataset.seriesPosts ?? '').split(',').filter(Boolean);
+      const done = ids.filter((id) => read.has(id)).length;
+      const box = card.querySelector<HTMLElement>('.progress');
+      if (!box || !ids.length || !done) return;
+      box.hidden = false;
+      box.querySelector<HTMLElement>('.label')!.textContent = done === ids.length ? 'all read!' : `${done} of ${ids.length} read`;
+      requestAnimationFrame(() => box.querySelector<HTMLElement>('.bar span')!.style.setProperty('--p', `${(done / ids.length) * 100}%`));
+    });
+  }
+
+  const article = document.querySelector<HTMLElement>('article[data-post-id]');
+  if (article) {
+    const id = article.dataset.postId!;
+    const check = () => {
+      const r = article.getBoundingClientRect();
+      const seen = (innerHeight - r.top) / r.height;
+      if (seen >= 0.92) {
+        const read = load();
+        if (!read.has(id)) { read.add(id); save(read); paint(); }
+        removeEventListener('scroll', onScroll);
+      }
+    };
+    let ticking = false;
+    const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { ticking = false; check(); }); } };
+    addEventListener('scroll', onScroll, { passive: true });
+    check();
+  }
+  paint();
+</script>

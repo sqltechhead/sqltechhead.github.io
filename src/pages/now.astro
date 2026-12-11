@@ -1,0 +1,174 @@
+---
+// A /now page (nownownow.com) plus what I use. Update `updated` whenever you edit it.
+import Page from '../layouts/Page.astro';
+
+const updated = '2026-12-11';
+const nice = new Date(`${updated}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+
+const now = [
+  {
+    title: 'At work',
+    color: '#FFC857',
+    items: [
+      'Building and tuning Lakeflow declarative pipelines in Databricks, with Unity Catalog keeping it all governed',
+      'Log observability on ClickHouse Cloud, with Grafana dashboards on top',
+      'Kicking the tyres on OpenMetadata for metadata management',
+    ],
+  },
+  {
+    title: 'Side projects',
+    color: '#86E3C4',
+    items: [
+      'A home data platform (in progress): energy, weather and tides, built with DuckDB, dbt and GitHub Actions',
+      'An AI learning roadmap, one hands-on project per concept, written up here as I go',
+      'Mission Control, a Raspberry Pi desk gadget',
+      'This blog, which has had a lot of love lately',
+    ],
+  },
+  {
+    title: 'Learning',
+    color: '#8DB8FF',
+    items: [
+      'AI-first coding: working with coding agents as the architect and reviewer',
+      'French, on a year-long plan (it’s going… slowly)',
+    ],
+  },
+  {
+    title: 'Off the clock',
+    color: '#FF8A7A',
+    items: [
+      'Cooking outdoors in the BBQ shack: plancha, kamado and Weber',
+      '3D printing on a Bambu, designing (badly) in Tinkercad',
+      'Paddleboarding around Whitstable when the weather allows',
+    ],
+  },
+];
+
+const uses: { group: string; items: [string, string][] }[] = [
+  {
+    group: 'Day job',
+    items: [
+      ['Databricks', 'Lakeflow declarative pipelines, Unity Catalog'],
+      ['ClickHouse Cloud', 'fast analytics and logs'],
+      ['Azure', 'Event Hubs, storage and everything around it'],
+      ['Terraform', 'all of it as code'],
+      ['Azure DevOps', 'pipelines, with GitHub repos'],
+    ],
+  },
+  {
+    group: 'This blog',
+    items: [
+      ['Astro', 'static site, Markdown posts'],
+      ['GitHub Pages', 'hosting, deployed by GitHub Actions'],
+      ['Shantell Sans + Atkinson Hyperlegible', 'the hand-drawn look'],
+      ['DuckDB in the browser', 'for the runnable SQL examples'],
+      ['Claude', 'my pair for building, reviewing and proofreading'],
+    ],
+  },
+  {
+    group: 'Home lab',
+    items: [
+      ['Raspberry Pi', 'desk gadgets and tinkering'],
+      ['Bambu printer + Tinkercad', 'parts, gifts and the odd failure'],
+      ['DuckDB + dbt', 'the home data platform'],
+    ],
+  },
+];
+---
+<Page title="Now" lede={`What I'm up to at the moment, and what I use. Last updated ${nice}.`} description="What Daniel is working on, learning and using right now.">
+  <div class="now">
+    {now.map((s) => (
+      <section class="box" style={`--c: ${s.color}`}>
+        <h2>{s.title}</h2>
+        <ul>{s.items.map((i) => <li>{i}</li>)}</ul>
+      </section>
+    ))}
+  </div>
+
+  <h2 class="section-title uses-title">What I use</h2>
+  <div class="uses">
+    {uses.map((g) => (
+      <section>
+        <h3>{g.group}</h3>
+        <dl>
+          {g.items.map(([k, v]) => (
+            <div><dt>{k}</dt><dd>{v}</dd></div>
+          ))}
+        </dl>
+      </section>
+    ))}
+  </div>
+  <p class="foot">This is a <a href="https://nownownow.com/about">now page</a>. If you've got one too, send it over.</p>
+</Page>
+
+<style>
+  .now {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+    gap: 24px;
+    max-width: 1000px;
+  }
+  .box {
+    padding: 22px 24px;
+    background: var(--panel);
+    border: 2.5px solid var(--c);
+    border-radius: var(--wobble-a);
+  }
+  .box:nth-child(odd) {
+    transform: rotate(-0.6deg);
+  }
+  .box:nth-child(even) {
+    transform: rotate(0.5deg);
+  }
+  .box h2 {
+    font-size: 1.5rem;
+    color: var(--c);
+  }
+  .box ul {
+    margin: 12px 0 0;
+    padding-left: 20px;
+    color: var(--text-2);
+  }
+  .box li + li {
+    margin-top: 8px;
+  }
+  .box li::marker {
+    color: var(--c);
+  }
+  .uses-title {
+    margin-top: 64px;
+    margin-bottom: 24px;
+  }
+  .uses {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+    gap: 28px;
+    max-width: 1000px;
+  }
+  .uses h3 {
+    font-size: 1.3rem;
+    margin-bottom: 8px;
+  }
+  dl {
+    margin: 0;
+  }
+  dl div {
+    padding: 10px 0;
+    border-bottom: 1.5px dashed var(--line-soft);
+  }
+  dt {
+    font-weight: 700;
+  }
+  dd {
+    margin: 2px 0 0;
+    color: var(--muted);
+    font-size: 16px;
+  }
+  .foot {
+    margin-top: 40px;
+    color: var(--muted);
+  }
+  .foot a {
+    color: var(--yellow);
+  }
+</style>
