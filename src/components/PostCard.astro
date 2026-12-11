@@ -1,0 +1,83 @@
+---
+// A post card "taped" to the page with a strip of tape in the series colour. Lifts and tilts on hover.
+import { seriesOf, postUrl, formatDate, readingTime, type Post } from '../lib/posts';
+interface Props { post: Post }
+const { post } = Astro.props;
+const s = seriesOf(post);
+---
+<a class="card" href={postUrl(post)} style={`--c: ${s.color}`}>
+  <span class="meta">{s.name} · {readingTime(post.body)} min</span>
+  <span class="title">{post.data.title}</span>
+  <span class="foot">
+    <span class="date">{formatDate(post.data.date)}</span>
+    <span class="go" aria-hidden="true">read it →</span>
+  </span>
+</a>
+
+<style>
+  .card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 30px 22px 20px;
+    background: var(--panel);
+    border: 2.5px solid var(--line);
+    border-radius: var(--wobble-a);
+    box-shadow: 4px 5px 0 var(--line-soft);
+    color: var(--text);
+    text-decoration: none;
+    transition: transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1), box-shadow 0.35s, border-color 0.35s;
+  }
+  /* The strip of tape */
+  .card::before {
+    content: '';
+    position: absolute;
+    top: -13px;
+    left: 50%;
+    width: 88px;
+    height: 26px;
+    margin-left: -44px;
+    background: color-mix(in srgb, var(--c) 65%, transparent);
+    border-radius: 3px;
+    transform: rotate(-3deg);
+  }
+  .card:hover,
+  .card:focus-visible {
+    color: var(--text);
+    border-color: var(--c);
+    transform: translateY(-8px) rotate(-1.5deg);
+    box-shadow: 9px 11px 0 color-mix(in srgb, var(--c) 45%, transparent);
+  }
+  .meta {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--c);
+  }
+  .title {
+    font-family: var(--font-hand);
+    font-weight: 800;
+    font-size: 21px;
+    line-height: 1.25;
+  }
+  .foot {
+    margin-top: auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    padding-top: 8px;
+  }
+  .date { font-size: 14px; color: var(--muted); }
+  .go {
+    font-family: var(--font-hand);
+    font-weight: 600;
+    color: var(--yellow);
+    transition: transform 0.3s;
+  }
+  .card:hover .go { transform: translateX(6px); }
+  @media (prefers-reduced-motion: reduce) {
+    .card, .go { transition: none; }
+    .card:hover, .card:focus-visible, .card:hover .go { transform: none; }
+  }
+</style>

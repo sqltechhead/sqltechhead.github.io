@@ -1,0 +1,55 @@
+---
+// Reading progress for posts: a bar along the top and a "rows scanned" pill in the corner.
+---
+<div class="rp-bar" aria-hidden="true"></div>
+<div class="rp-pill" aria-hidden="true">rows scanned: 0%</div>
+
+<style>
+  .rp-bar {
+    position: fixed;
+    inset: 0 0 auto 0;
+    height: 5px;
+    z-index: 100;
+    background: linear-gradient(90deg, var(--yellow), #ff8a7a);
+    transform-origin: left;
+    transform: scaleX(0);
+  }
+  .rp-pill {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    z-index: 100;
+    padding: 6px 14px;
+    font: 600 14px var(--font-hand);
+    color: var(--text);
+    background: var(--panel);
+    border: 2px solid var(--line);
+    border-radius: 14px 10px 16px 12px;
+    box-shadow: 3px 4px 0 var(--yellow-dark);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .rp-pill.on { opacity: 1; }
+  @media (max-width: 640px) {
+    .rp-pill { display: none; }
+  }
+</style>
+
+<script>
+  const bar = document.querySelector<HTMLElement>('.rp-bar');
+  const pill = document.querySelector<HTMLElement>('.rp-pill');
+  if (bar && pill) {
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      const h = document.documentElement.scrollHeight - innerHeight;
+      const p = h > 0 ? Math.min(1, Math.max(0, scrollY / h)) : 0;
+      bar.style.transform = `scaleX(${p})`;
+      pill.textContent = `rows scanned: ${Math.round(p * 100)}%`;
+      pill.classList.toggle('on', p > 0.02);
+    };
+    addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+    addEventListener('resize', update);
+    update();
+  }
+</script>
