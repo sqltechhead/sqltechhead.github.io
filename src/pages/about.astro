@@ -1,92 +1,386 @@
 ---
 import Page from '../layouts/Page.astro';
 import { SITE } from '../lib/site';
-const skills: [string, 'Beginner' | 'Adequate' | 'Proficient'][] = [
-  ['Microsoft SQL Server', 'Proficient'],
-  ['Powershell', 'Proficient'],
-  ['Python', 'Adequate'],
-  ['ClickHouse', 'Adequate'],
-  ['Google Big Query', 'Beginner'],
-  ['Azure Devops', 'Proficient'],
-  ['Microsoft Azure', 'Proficient'],
-  ['Azure Devops Yaml Pipelines', 'Proficient'],
-  ['MongoDB', 'Adequate'],
-  ['C#', 'Beginner'],
-  ['Javascript', 'Beginner'],
+
+type Level = 1 | 2 | 3; // 1 = learning, 2 = comfortable, 3 = proficient
+const levelName: Record<Level, string> = { 1: 'Learning', 2: 'Comfortable', 3: 'Proficient' };
+
+const stack: { group: string; note: string; color: string; skills: [string, Level][] }[] = [
+  {
+    group: 'Data platforms',
+    note: 'where the data lives',
+    color: '#FFC857',
+    skills: [
+      ['SQL Server', 3],
+      ['ClickHouse', 3],
+      ['Databricks (Lakeflow)', 2],
+      ['Unity Catalog', 2],
+      ['Cosmos DB', 2],
+      ['MongoDB', 2],
+      ['BigQuery', 1],
+    ],
+  },
+  {
+    group: 'Cloud and DevOps',
+    note: 'how it gets built and shipped',
+    color: '#8DB8FF',
+    skills: [
+      ['Microsoft Azure', 3],
+      ['Azure DevOps', 3],
+      ['YAML pipelines', 3],
+      ['Terraform', 3],
+      ['Event Hubs', 3],
+      ['Grafana', 2],
+    ],
+  },
+  {
+    group: 'Languages',
+    note: 'what I write it in',
+    color: '#86E3C4',
+    skills: [
+      ['T-SQL', 3],
+      ['PowerShell', 3],
+      ['Python', 2],
+      ['C#', 1],
+      ['JavaScript', 1],
+    ],
+  },
 ];
-const jobs = [
-  ['Senior Data Engineer', 'dotdigital', 'January 2026 – Present'],
-  ['Senior SQL Database Administrator', 'dotdigital', 'July 2022 – December 2025'],
-  ['SQL Database Administrator', 'dotdigital', 'September 2018 – July 2022'],
-  ['Junior SQL Database Administrator', 'Wonga', 'August 2017 – September 2018'],
-  ['Junior SQL Database Administrator', 'Capita', 'January 2016 – August 2017'],
+
+// Newest first. end = null means current role.
+const jobs: { role: string; company: string; start: string; end: string | null }[] = [
+  { role: 'Senior Data Engineer', company: 'dotdigital', start: '2026-01', end: null },
+  { role: 'Senior SQL Database Administrator', company: 'dotdigital', start: '2022-07', end: '2025-12' },
+  { role: 'SQL Database Administrator', company: 'dotdigital', start: '2018-09', end: '2022-07' },
+  { role: 'Junior SQL Database Administrator', company: 'Wonga', start: '2017-08', end: '2018-09' },
+  { role: 'Junior SQL Database Administrator', company: 'Capita', start: '2016-01', end: '2017-08' },
 ];
+
+const companyColor: Record<string, string> = { dotdigital: '#FFC857', Wonga: '#C9AEFF', Capita: '#FF8A7A' };
+
+const now = new Date();
+const toDate = (ym: string | null) => (ym ? new Date(`${ym}-01T00:00:00Z`) : now);
+const months = (a: Date, b: Date) => Math.max(1, (b.getUTCFullYear() - a.getUTCFullYear()) * 12 + b.getUTCMonth() - a.getUTCMonth());
+const span = (m: number) => {
+  const y = Math.floor(m / 12), r = m % 12;
+  return [y && `${y} yr${y > 1 ? 's' : ''}`, r && `${r} mo${r > 1 ? 's' : ''}`].filter(Boolean).join(' ');
+};
+const fmt = (ym: string | null) => (ym ? toDate(ym).toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' }) : 'Now');
+
+const timeline = jobs.map((j, i) => {
+  const next = jobs[i + 1];
+  const promoted = next && next.company === j.company;
+  return { ...j, length: span(months(toDate(j.start), toDate(j.end))), from: fmt(j.start), to: fmt(j.end), promoted };
+});
+
+const first = toDate(jobs.at(-1)!.start);
+const years = Math.floor(months(first, now) / 12);
+const atDotdigital = span(months(toDate(jobs.filter((j) => j.company === 'dotdigital').at(-1)!.start), now));
+const promotions = timeline.filter((t) => t.promoted).length;
 ---
 <Page title="About">
-  <div class="about">
-    <img src="/assets/images/Dan.jpeg" alt="Daniel Connolly" width="250" height="250" />
+  <div class="intro">
+    <img src="/assets/images/Dan.jpeg" alt="Daniel Connolly" width="220" height="220" />
     <div class="prose">
       <p>I'm a Senior Data Engineer at dotdigital, where I build and run data pipelines on Azure. Day to day that means Databricks (Lakeflow declarative pipelines and Unity Catalog), ClickHouse Cloud, Event Hubs and Terraform, all deployed through Azure DevOps.</p>
-
       <p>Before moving into data engineering I spent ten years as a SQL Server DBA, at Capita, Wonga and then dotdigital. That background still shapes how I work: I like to understand what a database is actually doing under the hood, and that's what this blog is about. Each series starts with the basics and works through to the internals, with examples you can run yourself.</p>
-
-      <h2>Skills</h2>
-      <table>
-        <thead><tr><th>Skill</th><th>Beginner</th><th>Adequate</th><th>Proficient</th></tr></thead>
-        <tbody>
-          {skills.map(([name, level]) => (
-            <tr>
-              <td>{name}</td>
-              <td>{level === 'Beginner' ? '✓' : ''}</td>
-              <td>{level === 'Adequate' ? '✓' : ''}</td>
-              <td>{level === 'Proficient' ? '✓' : ''}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-
-      <h2>Job experience</h2>
-      <ul class="jobs">
-        {jobs.map(([role, company, when]) => (
-          <li><strong>{role}</strong> @ {company}<br /><span>{when}</span></li>
-        ))}
-      </ul>
-
       <p>Find me on <a href={SITE.github}>GitHub</a> or email <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.</p>
     </div>
   </div>
+
+  <ul class="stats" aria-label="Career at a glance">
+    <li><b>{years}+</b><span>years working with data</span></li>
+    <li><b>{atDotdigital}</b><span>at dotdigital</span></li>
+    <li><b>{promotions}</b><span>promotions along the way</span></li>
+  </ul>
+
+  <section class="block" aria-labelledby="exp">
+    <h2 id="exp" class="section-title">Job experience</h2>
+    <ol class="timeline">
+      {timeline.map((t) => (
+        <li class:list={['job', { current: !t.end, 'has-promo': t.promoted }]} style={`--c: ${companyColor[t.company] ?? '#B9B3CF'}`}>
+          <span class="pin" aria-hidden="true"></span>
+          <div class="card">
+            <p class="when">
+              {t.from} – {t.to}
+              <span class="len">{t.length}</span>
+              {!t.end && <span class="now">current</span>}
+            </p>
+            <h3>{t.role}</h3>
+            <p class="company">{t.company}</p>
+          </div>
+          {t.promoted && <p class="promo" aria-label="Promoted from the role below"><span aria-hidden="true">↑</span> promoted</p>}
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="block" aria-labelledby="skills">
+    <h2 id="skills" class="section-title">Skills</h2>
+    <p class="legend" aria-hidden="true">
+      <span><i class="dots l1"><span></span><span></span><span></span></i> Learning</span>
+      <span><i class="dots l2"><span></span><span></span><span></span></i> Comfortable</span>
+      <span><i class="dots l3"><span></span><span></span><span></span></i> Proficient</span>
+    </p>
+    <div class="stack">
+      {stack.map((g) => (
+        <div class="group" style={`--c: ${g.color}`}>
+          <h3>{g.group}</h3>
+          <p class="note">{g.note}</p>
+          <ul>
+            {g.skills.map(([name, lvl]) => (
+              <li>
+                <span class="name">{name}</span>
+                <span class={`dots l${lvl}`} role="img" aria-label={levelName[lvl]}>
+                  <span></span><span></span><span></span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </section>
 </Page>
 
 <style>
-  .about {
+  .intro {
     display: flex;
     flex-wrap: wrap;
     gap: 40px;
     align-items: flex-start;
   }
-  .about > img {
-    width: 250px;
-    height: 250px;
+  .intro > img {
+    width: 220px;
+    height: 220px;
     object-fit: cover;
     border-radius: 48% 52% 46% 54% / 52% 46% 54% 48%;
     border: 3px solid var(--yellow);
+    transform: rotate(-3deg);
   }
-  .prose {
+  .intro .prose {
     flex: 1 1 520px;
     min-width: 0;
     max-width: 780px;
   }
-  .jobs {
+
+  /* At a glance */
+  .stats {
     list-style: none;
+    margin: 48px 0 0;
     padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+    gap: 20px;
+    max-width: 900px;
   }
-  .jobs span {
-    color: var(--muted);
+  .stats li {
+    padding: 18px 22px;
+    background: var(--panel);
+    border-radius: var(--wobble-b);
+    border: 2px dashed var(--line);
+  }
+  .stats b {
+    display: block;
+    font: 800 32px/1.1 var(--font-hand);
+    color: var(--yellow);
+  }
+  .stats span {
+    color: var(--text-2);
     font-size: 16px;
   }
-  td:not(:first-child),
-  th:not(:first-child) {
-    text-align: center;
+
+  .block {
+    margin-top: 64px;
+    max-width: 900px;
+  }
+  .section-title {
+    margin-bottom: 28px;
+  }
+
+  /* Timeline */
+  .timeline {
+    list-style: none;
+    margin: 0;
+    padding: 0 0 0 34px;
+    position: relative;
+  }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 10px;
+    top: 8px;
+    bottom: 8px;
+    width: 3px;
+    background: repeating-linear-gradient(to bottom, var(--line) 0 10px, transparent 10px 16px);
+    border-radius: 2px;
+  }
+  .job {
+    position: relative;
+    padding-bottom: 18px;
+  }
+  .job.has-promo {
+    padding-bottom: 44px;
+  }
+  .pin {
+    position: absolute;
+    left: -34px;
+    top: 18px;
+    width: 23px;
+    height: 23px;
+    background: var(--bg);
+    border: 3px solid var(--c);
+    border-radius: 48% 52% 46% 54%;
+  }
+  .current .pin {
+    background: var(--c);
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--c) 25%, transparent);
+  }
+  .card {
+    padding: 16px 22px;
+    background: var(--panel);
+    border: 2.5px solid var(--line);
+    border-left: 6px solid var(--c);
+    border-radius: var(--wobble-a);
+    transition: transform 0.25s cubic-bezier(0.3, 1.6, 0.5, 1), border-color 0.25s;
+  }
+  .job:hover .card {
+    transform: translateX(6px) rotate(-0.5deg);
+    border-color: var(--c);
+  }
+  .current .card {
+    border-color: var(--c);
+    box-shadow: 6px 7px 0 color-mix(in srgb, var(--c) 35%, transparent);
+  }
+  .when {
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+    font-size: 15px;
+    color: var(--muted);
+  }
+  .len {
+    padding: 1px 10px;
+    font: 600 13px var(--font-hand);
+    color: var(--text-2);
+    background: var(--panel-2);
+    border-radius: 10px 14px 8px 12px;
+  }
+  .now {
+    padding: 1px 10px;
+    font: 800 13px var(--font-hand);
+    color: var(--bg);
+    background: var(--c);
+    border-radius: 10px 14px 8px 12px;
+    transform: rotate(-3deg);
+  }
+  .job h3 {
+    margin-top: 6px;
+    font-size: 22px;
+  }
+  .company {
+    margin: 2px 0 0;
+    font-weight: 700;
+    color: var(--c);
+  }
+  .promo {
+    position: absolute;
+    left: 18px;
+    bottom: 10px;
+    margin: 0;
+    padding: 0 8px;
+    font: 600 14px var(--font-hand);
     color: var(--yellow);
+    background: var(--bg);
+    transform: rotate(-4deg);
+  }
+
+  /* Skills */
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 22px;
+    margin: -12px 0 24px;
+    font: 600 15px var(--font-hand);
+    color: var(--muted);
+  }
+  .legend > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .stack {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    gap: 24px;
+  }
+  .group {
+    padding: 20px 22px 14px;
+    background: var(--panel);
+    border: 2.5px solid var(--c);
+    border-radius: var(--wobble-a);
+  }
+  .group h3 {
+    font-size: 21px;
+    color: var(--c);
+  }
+  .note {
+    margin: 2px 0 10px;
+    font: 15px var(--font-hand);
+    color: var(--muted);
+  }
+  .group ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .group li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 0;
+    border-bottom: 1.5px dashed var(--line-soft);
+  }
+  .group li:last-child {
+    border-bottom: 0;
+  }
+  .name {
+    font-weight: 700;
+    font-size: 17px;
+  }
+  .dots {
+    display: inline-flex;
+    gap: 5px;
+    flex: none;
+  }
+  .dots span {
+    width: 14px;
+    height: 14px;
+    border: 2px solid var(--c, var(--yellow));
+    border-radius: 48% 52% 46% 54%;
+  }
+  .legend .dots span {
+    --c: var(--muted);
+  }
+  .l1 span:nth-child(-n + 1),
+  .l2 span:nth-child(-n + 2),
+  .l3 span:nth-child(-n + 3) {
+    background: var(--c, var(--yellow));
+  }
+  .group li:hover .dots span {
+    animation: pop 0.4s cubic-bezier(0.3, 1.8, 0.5, 1) both;
+  }
+  .group li:hover .dots span:nth-child(2) { animation-delay: 0.05s; }
+  .group li:hover .dots span:nth-child(3) { animation-delay: 0.1s; }
+  @keyframes pop {
+    50% { transform: scale(1.35) rotate(-10deg); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .card, .group li:hover .dots span { transition: none; animation: none; }
+    .job:hover .card { transform: none; }
   }
 </style>
