@@ -6,16 +6,16 @@ categories: [Databricks]
 ---
 ## Introduction
 
-Databricks is a platform that enables data aggreggation, data cleansing, machine learning, data sharing and much more. It is served on multiple platforms including AWS and Microsoft Azure. Data can be ingested from a wide range of sources and can be trained on machine learning models
+Databricks is a platform that enables data aggregation, data cleansing, machine learning, data sharing and much more. It is served on multiple platforms including AWS and Microsoft Azure. Data can be ingested from a wide range of sources and used to train machine learning models.
 
 ## Languages
 Databricks allows for coding in 3 different languages:
 * SQL
 * Python
 * Scala
-It uses Notebooks to execute code and it can be coded in any of the above languages, giving Developers/Data Scientists to code how they feel more comfortable. 
+It uses Notebooks to execute code, which can be written in any of the above languages, letting developers and data scientists code in whichever they feel most comfortable with. 
 
 
 
 ## Deployment  
-Deployment in my opinions is a little complex due to the number of tools available to the user
+Deployment, in my opinion, is a little complex due to the number of tools available to the user.

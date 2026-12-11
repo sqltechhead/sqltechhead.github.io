@@ -9,20 +9,20 @@ Replication in MongoDB provides its application with:
 * Disaster Recovery
 * Data Durability
 
-In most production instances it is crucial that we have all these to ensure as minimal downtime as possible. This artcile will step you through:
+In most production instances it is crucial that we have all of these to keep downtime to a minimum. This article will step you through:
 * How to create 3 Linux servers in Azure
 * How to configure those servers to be able to communicate
-* How to install and setup MongoDB
-* How to configure a 3 node replica set
+* How to install and set up MongoDB
+* How to configure a 3-node replica set
 * How to query a replica set to get key information and perform administration tasks
 
-## Setup replica set
+## Set up a replica set
 
-### Setup Servers in azure
+### Set up servers in Azure
 
-* In Azure navigate to Virtual Machines and select Create
-* Create any SKU size you want using a ubuntu image and use ssh for auth
-* On the networking tab we need to create a new Virtual Network. This Virtual Network we will use for all our nodes so that they can communicate with each other
+* In Azure, navigate to Virtual Machines and select Create
+* Create any SKU size you want using an Ubuntu image and use SSH for auth
+* On the networking tab we need to create a new Virtual Network. We will use this Virtual Network for all our nodes so that they can communicate with each other
    * Select Create new, give it a name and then accept the defaults for the rest
 
 ![MongoVirtualNetwork](/assets/images/MongoVirtualNetwork.png){: .dark .w-75 .normal }
@@ -33,9 +33,9 @@ In most production instances it is crucial that we have all these to ensure as m
 > Make sure you remember to select the same virtual network for all.
 {: .prompt-tip }
 
-### Setup inbound network rules
+### Set up inbound network rules
 
-Were in a test environment here, so to save time we are going to setup an any any rule on the network for ease
+We're in a test environment here, so to save time we are going to set up an any-any rule on the network for ease.
 * Navigate to your server and select the Networking Settings tab
 * Select Create Port Rule
 
@@ -47,9 +47,9 @@ Were in a test environment here, so to save time we are going to setup an any an
 
 * Repeat this for every one of our nodes
 
-### Setup DNS names
+### Set up DNS names
 
-We should have dns names for ease and to better describe the servers. 
+We should have DNS names for ease and to better describe the servers. 
 
 * Navigate to your server
 * On the overview page find DNS and select the Not Configured button
@@ -57,9 +57,9 @@ We should have dns names for ease and to better describe the servers.
 ![mongodns](/assets/images/mongodns.png){: .dark .w-75 .normal }
 
 * Choose a DNS name and press save
-* If you chose mongo as your DNS name for example your fully qualified domain name would now be:
+* If you chose mongo as your DNS name, for example, your fully qualified domain name would now be:
    * mongo.northeurope.cloudapp.azure.com
-* Repeat these steps for every one of our nodes, ensure you note down the DNS names as you will need them later
+* Repeat these steps for every one of our nodes, and ensure you note down the DNS names as you will need them later
 
 ### Install MongoDB on servers
 
@@ -85,21 +85,21 @@ sudo systemctl status mongod
 
 ### Configure Security
 
-Using keyfile as an authentication adds an extra layer of security. It must be specified on each replica set member. If it is then the node can join the replica set, <mark>if it is not using the same keyfile then it will be blocked from joining</mark>
+Using a keyfile for authentication adds an extra layer of security. It must be specified on each replica set member. If it is, then the node can join the replica set; <mark>if it is not using the same keyfile then it will be blocked from joining</mark>.
 
-* Create keyfile for use with the nodes
+* Create a keyfile for use with the nodes
 
 ```bash
 openssl rand -base64 756 > /tmp/keyfile
 ```
 
-* Copy keyfile contents to other nodes
+* Copy the keyfile contents to the other nodes
 
 ```bash
 sudo nano /tmp/keyfile
 ```
 
-* Configure the keyfile to be able to be used with mongo
+* Configure the keyfile so it can be used with Mongo
 
 ```bash
 sudo mkdir -p /etc/mongodb/pki
@@ -115,18 +115,18 @@ sudo nano /etc/mongod.conf
 ```
 Next we need to amend some options in the configuration file to enable us to merge our 3 nodes together. 
 * Find the replication section. It will most likely be commented out. 
-* Change it to look like the below. This will set the replication set name called mongodb-replica-set in our case
+* Change it to look like the below. This will set the replica set name, mongodb-replica-set in our case
 ```yaml
 replication:
   replSetName:
     mongodb-replica-set
 ```
-* Next find the network interfaces section and change the bindIp to 0.0.0.0 this will allow any ip to bind to the replica set 
+* Next, find the network interfaces section and change the bindIp to 0.0.0.0. This will allow any IP to bind to the replica set 
 
-> In a production setting you wouldnt bind to all ips, but this is just for testing purposes.
+> In a production setting you wouldn't bind to all IPs, but this is just for testing purposes.
 {: .prompt-warning }
 
-* Last thing to change is the security section to add our keyfile authentication. Find the security section and replace with the below
+* The last thing to change is the security section, to add our keyfile authentication. Find the security section and replace it with the below
 
 ```yaml
 security:
@@ -161,22 +161,22 @@ replication:
     mongodb-replica-set 
 ```
 
-* After you have set all your configurations run the below to restart the service and then check the status of it
+* After you have set all your configurations, run the below to restart the service and then check the status of it
 ```bash
 sudo systemctl restart mongod
 sudo systemctl status mongod
 ```
 
-### Setup your replica set
-We should have a fully working mongo setup now. We just need to initiate the replica set to make it totally up and running.
+### Set up your replica set
+We should have a fully working Mongo setup now. We just need to initiate the replica set to make it totally up and running.
 
-* Open up mongo by running the below on node 1
+* Open up Mongo by running the below on node 1
 ```bash
 mongosh
 ```
 * Initiate the replica set by running the below
-   * The replica set name should be as you specified in you configuration file
-   * The hosts should be the dns names you created in Azure
+   * The replica set name should be as you specified in your configuration file
+   * The hosts should be the DNS names you created in Azure
 
 ```bash
 rs.initiate(
@@ -207,7 +207,7 @@ db.createUser({
 ```bash
 exit
 ```
-* Login to with your newly created replica set, again using your fully qualified host names
+* Log in to your newly created replica set, again using your fully qualified host names
 
 ```bash
 mongosh --host <fully qualified node 1>:27017,<fully qualified node 2>:27017,<fully qualified node 3>:27017 --username username --password 'password' --authenticationDatabase admin

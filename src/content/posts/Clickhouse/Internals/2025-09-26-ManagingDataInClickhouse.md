@@ -8,30 +8,30 @@ categories: [Clickhouse, Internals]
 
 # Compression & TTL
 
-ClickHouse offers several mechanisms to optimize storage and lifecycle management of data. Two key features are **column-level compression** and **TTL policies**, which help reduce disk usage and automate data retention or transformation.
+ClickHouse offers several mechanisms to optimize storage and lifecycle management of data. Two key features are **column-level compression** and **TTL policies**, which help reduce disk usage and automate data retention or transformation.
 
 * * *
 
 ## Compression
 
-ClickHouse supports multiple compression algorithms that can be applied **per column**, allowing fine-grained control over storage efficiency and query performance.
+ClickHouse supports multiple compression algorithms that can be applied **per column**, allowing fine-grained control over storage efficiency and query performance.
 
 ### Common Compression Modes
 
 Refer to the official documentation for a full list:  
 [Compression Modes | ClickHouse Docs](https://clickhouse.com/docs/data-compression/compression-modes)
 *   **`lz4`**: Fast and efficient with low CPU overhead, but offers a lower compression ratio.
-*   **`lz4hc`**: High-compression variant of `lz4`, offering better compression at the cost of slower performance.
-*   **`zstd`**: Provides higher compression ratios than `lz4`, but is slower and may impact query performance.
+*   **`lz4hc`**: High-compression variant of `lz4`, offering better compression at the cost of slower performance.
+*   **`zstd`**: Provides higher compression ratios than `lz4`, but is slower and may impact query performance.
 
 ### Optimization Tip
-> If a column has fewer than **10,000 unique values**, consider using LowCardinality()
+> If a column has fewer than **10,000 unique values**, consider using LowCardinality()
 {: .prompt-tip }
 
 ```sql
 LowCardinality(column_name)
 ```
-This stores the column as a dictionary-encoded structure in memory, reducing storage and improving performance for filtering and grouping operations. It actually stores the string values as integer representations which is alot more compressable.
+This stores the column as a dictionary-encoded structure in memory, reducing storage and improving performance for filtering and grouping operations. It actually stores the string values as integer representations, which are a lot more compressible.
 
 ### Measuring Compression Efficiency
 
@@ -51,7 +51,7 @@ This helps identify which columns benefit most from compression and where furthe
 
 ## TTL (Time-To-Live)
 
-<mark>TTL rules in ClickHouse allow you to **automatically expire, move, or aggregate data** based on time conditions.</mark> TTL can be applied at the **table**, **partition**, or **column** level.
+<mark>TTL rules in ClickHouse allow you to **automatically expire, move, or aggregate data** based on time conditions.</mark> TTL can be applied at the **table**, **partition**, or **column** level.
 
 ### Table-Level TTL Example
 
@@ -83,7 +83,7 @@ TTL timestamp + INTERVAL 1 MONTH TO VOLUME 'cold_volume',
 
 ### Rolling Up Old Data
 
-TTL can also be used to **aggregate** older data into summaries:
+TTL can also be used to **aggregate** older data into summaries:
 ```sql
 CREATE TABLE ...
 ENGINE = MergeTree
