@@ -1,0 +1,236 @@
+---
+// Interactive explainers that posts can embed from Markdown with a placeholder:
+//   <div class="widget" data-widget="joins" data-algorithm="merge"></div>
+//   <div class="widget" data-widget="granules"></div>
+//   <div class="widget" data-widget="locks" data-threshold="4000"></div>
+// Included on the post page; it does nothing on posts without placeholders.
+---
+<style is:global>
+  .prose .widget {
+    margin: 2em 0;
+    padding: 22px;
+    background: var(--panel);
+    border: 2.5px solid var(--line);
+    border-radius: var(--wobble-a);
+    color: var(--text);
+    font-size: 16px;
+    line-height: 1.5;
+  }
+  .prose .widget > * + * { margin-top: 0; }
+  .w-title { margin: 0 0 4px; font: 800 20px var(--font-hand); color: var(--text); }
+  .w-sub { margin: 0 0 16px; color: var(--muted); font-size: 15px; }
+  .w-ctl { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 16px; font-family: var(--font-hand); }
+  .w-ctl select {
+    min-height: 44px; padding: 0 12px; font: 600 16px var(--font-hand);
+    color: var(--text); background: var(--panel-2); border: 2px solid var(--line); border-radius: 12px;
+  }
+  .w-ctl input[type='range'] { width: min(100%, 320px); min-height: 44px; accent-color: var(--yellow); }
+  .w-ctl code { color: var(--yellow) !important; background: none !important; font-size: 16px !important; }
+  .w-btn {
+    min-height: 44px; padding: 0 18px; font: 700 16px var(--font-hand); cursor: pointer;
+    color: var(--bg); background: var(--yellow); border: 2px solid var(--yellow);
+    border-radius: 18px 10px 20px 12px; box-shadow: 4px 5px 0 var(--yellow-dark);
+  }
+  .w-meter { display: flex; flex-wrap: wrap; gap: 28px; margin-top: 18px; font-family: var(--font-hand); color: var(--text-2); }
+  .w-meter b { display: block; font-size: 30px; line-height: 1; color: var(--yellow); }
+  .w-note { margin: 12px 0 0; min-height: 3em; color: var(--text-2); }
+
+  /* joins */
+  .w-joins { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+  .prose .w-joins table { display: table; font: 14px var(--font-mono); }
+  .prose .w-joins caption { font: 700 17px var(--font-hand); text-align: left; padding-bottom: 6px; color: var(--text); }
+  .prose .w-joins th, .prose .w-joins td { padding: 6px 10px; border-bottom: 1.5px dashed var(--line); transition: background 0.2s, color 0.2s; }
+  .prose .w-joins tbody tr:nth-child(odd) { background: none; }
+  .prose .w-joins td.r { background: rgba(141, 184, 255, 0.2); }
+  .prose .w-joins td.m { background: var(--yellow); color: var(--bg); font-weight: 700; }
+
+  /* granules */
+  .w-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 6px; }
+  .w-gr {
+    aspect-ratio: 1; display: grid; place-items: center; font: 11px var(--font-mono); color: var(--muted);
+    border: 2px solid var(--line); border-radius: 7px 10px 6px 9px; transition: 0.35s;
+  }
+  .w-gr.hit { background: var(--yellow); border-color: var(--yellow); color: var(--bg); transform: scale(1.04) rotate(-2deg); }
+  .w-gr.skip { opacity: 0.25; }
+
+  /* locks */
+  .w-locks {
+    position: relative; display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); gap: 3px;
+    max-width: 520px; padding: 10px; border: 3px solid var(--line); border-radius: 14px 10px 16px 12px; transition: 0.4s;
+  }
+  .w-lc { aspect-ratio: 1; border-radius: 3px; background: var(--panel-2); transition: background 0.2s; }
+  .w-lc.on { background: #8db8ff; }
+  .w-locks.esc { border-color: #ff8a7a; box-shadow: 0 0 0 6px rgba(255, 138, 122, 0.18); }
+  .w-locks.esc .w-lc { background: #ff8a7a; }
+  .w-stamp {
+    position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none;
+    font: 800 clamp(22px, 5vw, 38px) var(--font-hand); color: #ff8a7a; text-shadow: 0 3px 0 var(--bg);
+    opacity: 0; transform: rotate(-8deg) scale(0.6); transition: 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+  .w-locks.esc .w-stamp { opacity: 1; transform: rotate(-8deg) scale(1); }
+
+  @media (max-width: 640px) {
+    .w-joins { grid-template-columns: 1fr; }
+    .w-grid { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .w-gr, .w-locks, .w-stamp, .w-lc { transition: none; }
+  }
+</style>
+
+<script>
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  const fmt = (n: number) => n.toLocaleString('en-GB');
+  let uid = 0;
+
+  /* ---------- Join visualiser ---------- */
+  function joins(root: HTMLElement) {
+    const id = `w${++uid}`;
+    const O = [[101, 3], [102, 1], [103, 4], [104, 2]];
+    const C: [number, string][] = [[1, 'Ana'], [2, 'Ben'], [3, 'Cara'], [4, 'Dev'], [5, 'Eli'], [6, 'Fay'], [7, 'Gus'], [8, 'Hal']];
+    const notes: Record<string, string> = {
+      seek: 'For each order, the index seeks straight to the matching customer: one read for the order, one for the customer. Nice and efficient.',
+      scan: 'No index, so for every order it scans the customers from the top until it finds a match. The reads pile up fast.',
+      hash: 'Builds a hash table from the orders, then reads each customer once and probes the hash table for a match. Great for big, unsorted inputs.',
+      merge: 'Both inputs are sorted on CustID, so it walks down them side by side and never goes back. Fastest when the data is already sorted.',
+    };
+    root.innerHTML = `
+      <p class="w-title">Try it: join algorithms</p>
+      <p class="w-sub">Pick an algorithm and watch it match orders to customers. Keep an eye on rows read.</p>
+      <div class="w-ctl">
+        <label for="${id}a">Algorithm</label>
+        <select id="${id}a">
+          <option value="seek">Nested loop (index seek)</option>
+          <option value="scan">Nested loop (no index)</option>
+          <option value="hash">Hash join</option>
+          <option value="merge">Merge join</option>
+        </select>
+        <button type="button" class="w-btn">Run join</button>
+      </div>
+      <div class="w-joins">
+        <table><caption>Orders (outer)</caption><thead><tr><th>OrderID</th><th>CustID</th></tr></thead>
+          <tbody>${O.map((r) => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</tbody></table>
+        <table><caption>Customers (inner)</caption><thead><tr><th>CustID</th><th>Name</th></tr></thead>
+          <tbody>${C.map((r) => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</tbody></table>
+      </div>
+      <div class="w-meter"><div><b class="reads">0</b>rows read</div><div><b class="matches">0</b>matches</div></div>
+      <p class="w-note" aria-live="polite"></p>`;
+    const sel = root.querySelector('select')!;
+    const note = root.querySelector('.w-note')!;
+    const [tO, tC] = [...root.querySelectorAll('tbody')];
+    const oRows = [...tO.rows], cRows = [...tC.rows];
+    const all = () => [...oRows, ...cRows].flatMap((r) => [...r.cells]);
+    if (root.dataset.algorithm && notes[root.dataset.algorithm]) sel.value = root.dataset.algorithm;
+    note.textContent = notes[sel.value];
+    sel.addEventListener('change', () => { note.textContent = notes[sel.value]; });
+
+    type Step = { o?: number; c?: number; read: number; match?: boolean };
+    function steps(a: string): Step[] {
+      const s: Step[] = [];
+      if (a === 'seek') O.forEach((o, i) => s.push({ o: i, c: C.findIndex((c) => c[0] === o[1]), read: 2, match: true }));
+      if (a === 'scan') O.forEach((o, i) => {
+        s.push({ o: i, read: 1 });
+        for (let j = 0; j < C.length; j++) { const m = C[j][0] === o[1]; s.push({ o: i, c: j, read: 1, match: m }); if (m) break; }
+      });
+      if (a === 'hash') {
+        O.forEach((_, i) => s.push({ o: i, read: 1 }));
+        C.forEach((c, j) => { const i = O.findIndex((o) => o[1] === c[0]); s.push({ c: j, o: i >= 0 ? i : undefined, read: 1, match: i >= 0 }); });
+      }
+      if (a === 'merge') {
+        let j = 0;
+        O.map((o, i) => [o[1], i]).sort((x, y) => x[0] - y[0]).forEach(([k, i]) => {
+          s.push({ o: i, read: 1 });
+          while (C[j][0] < k) { s.push({ c: j, read: 1 }); j++; }
+          s.push({ o: i, c: j, read: 1, match: true }); j++;
+        });
+      }
+      return s;
+    }
+
+    let run = 0;
+    root.querySelector('.w-btn')!.addEventListener('click', async () => {
+      const me = ++run;
+      let reads = 0, matches = 0;
+      all().forEach((c) => (c.className = ''));
+      const R = root.querySelector('.reads')!, M = root.querySelector('.matches')!;
+      R.textContent = '0'; M.textContent = '0';
+      for (const st of steps(sel.value)) {
+        if (me !== run) return;
+        all().forEach((c) => { if (c.className === 'r') c.className = ''; });
+        const mark = (row?: HTMLTableRowElement) => row && [...row.cells].forEach((c) => { if (c.className !== 'm') c.className = 'r'; });
+        if (st.o !== undefined) mark(oRows[st.o]);
+        if (st.c !== undefined) mark(cRows[st.c]);
+        reads += st.read; R.textContent = String(reads);
+        if (st.match && st.o !== undefined && st.c !== undefined) {
+          matches++; M.textContent = String(matches);
+          [...oRows[st.o].cells, ...cRows[st.c].cells].forEach((c) => (c.className = 'm'));
+        }
+        await wait(reduce ? 0 : 380);
+      }
+      all().forEach((c) => { if (c.className === 'r') c.className = ''; });
+    });
+  }
+
+  /* ---------- ClickHouse granule skipper ---------- */
+  function granules(root: HTMLElement) {
+    const id = `w${++uid}`;
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const data = Array.from({ length: 48 }, (_, i) => Math.floor(i / 4));
+    root.innerHTML = `
+      <p class="w-title">Try it: skipping granules</p>
+      <p class="w-sub">Each square is a granule of 8,192 rows, labelled with the month it holds. Move the filter and watch the min/max index skip every granule that can't match.</p>
+      <div class="w-ctl">
+        <label for="${id}m">WHERE month =</label>
+        <input id="${id}m" type="range" min="0" max="11" value="6" />
+        <code class="lbl"></code>
+      </div>
+      <div class="w-grid">${data.map((m) => `<div class="w-gr">${months[m]}</div>`).join('')}</div>
+      <div class="w-meter"><div><b class="g-read">0</b>rows read</div><div><b class="g-skip">0</b>rows skipped</div></div>`;
+    const input = root.querySelector('input')!;
+    const cells = [...root.querySelectorAll<HTMLElement>('.w-gr')];
+    const update = () => {
+      const m = +input.value;
+      let hit = 0;
+      root.querySelector('.lbl')!.textContent = `'${months[m]}'`;
+      cells.forEach((c, i) => { const h = data[i] === m; c.className = `w-gr ${h ? 'hit' : 'skip'}`; if (h) hit++; });
+      root.querySelector('.g-read')!.textContent = fmt(hit * 8192);
+      root.querySelector('.g-skip')!.textContent = fmt((data.length - hit) * 8192);
+    };
+    input.addEventListener('input', update);
+    update();
+  }
+
+  /* ---------- Lock escalation meter ---------- */
+  function locks(root: HTMLElement) {
+    const id = `w${++uid}`;
+    const limit = Number(root.dataset.threshold) || 4000;
+    root.innerHTML = `
+      <p class="w-title">Try it: lock escalation</p>
+      <p class="w-sub">Slide the number of rows updated. Each square is 50 rows. Past about ${fmt(limit)}, SQL Server swaps thousands of row locks for one table lock.</p>
+      <div class="w-ctl">
+        <label for="${id}l">UPDATE TOP (</label>
+        <input id="${id}l" type="range" min="50" max="10000" step="50" value="1000" />
+        <code class="lbl"></code>
+      </div>
+      <div class="w-locks">${'<span class="w-lc"></span>'.repeat(200)}<span class="w-stamp">TABLE LOCK!</span></div>
+      <p class="w-note" aria-live="polite"></p>`;
+    const input = root.querySelector('input')!;
+    const grid = root.querySelector<HTMLElement>('.w-locks')!;
+    const cells = [...root.querySelectorAll('.w-lc')];
+    const update = () => {
+      const n = +input.value, esc = n > limit;
+      root.querySelector('.lbl')!.textContent = `${fmt(n)} )`;
+      cells.forEach((c, i) => c.classList.toggle('on', i < n / 50));
+      grid.classList.toggle('esc', esc);
+      root.querySelector('.w-note')!.textContent = esc
+        ? `${fmt(n)} row locks is too many to track, so SQL Server escalates to one lock on the whole table. Nobody else can touch it until you're done.`
+        : `${fmt(n)} row locks: other users can still work with the rest of the table.`;
+    };
+    input.addEventListener('input', update);
+    update();
+  }
+
+  const widgets: Record<string, (el: HTMLElement) => void> = { joins, granules, locks };
+  document.querySelectorAll<HTMLElement>('[data-widget]').forEach((el) => widgets[el.dataset.widget!]?.(el));
+</script>

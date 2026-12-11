@@ -28,6 +28,8 @@ So using this magic number you should always have in mind that you should not up
 
 There are a few different ways to page through data in SQL, and some are better than others. We will walk through them here.
 
+<div class="widget" data-widget="locks" data-threshold="4000"></div>
+
 ## Setup
 ```sql
 IF NOT EXISTS (SELECT 1 FROM SYS.DATABASES WHERE NAME = 'PagingTechniques')

@@ -18,6 +18,9 @@ Whereby physical join types are what you will see in Query Execution plans and i
 - Hash Join
 - Adaptive Join
 
+
+<div class="widget" data-widget="joins" data-algorithm="seek"></div>
+
 ## Nested Loop Joins
 
 ### Indexed Nested Loop
