@@ -1,0 +1,273 @@
+---
+// Site-wide fun: the DROP TABLE easter egg (Konami code), logo wobble, self-drawing
+// diagrams (svg[data-sketch]) and COMMIT; copy buttons on code blocks in posts.
+---
+<div id="rollback-toast" role="status" aria-live="polite">ROLLBACK; -- phew</div>
+
+<style is:global>
+  /* DROP TABLE */
+  .tumble {
+    transition: transform 1s cubic-bezier(0.55, 0, 0.9, 0.4);
+    transform: translateY(var(--dy)) rotate(var(--rot)) !important;
+  }
+  .tumble.back {
+    transition: transform 0.8s cubic-bezier(0.2, 1.4, 0.4, 1);
+    transform: none !important;
+  }
+  #rollback-toast {
+    position: fixed;
+    left: 50%;
+    bottom: 28px;
+    z-index: 200;
+    transform: translate(-50%, 150px);
+    padding: 12px 20px;
+    font: 700 18px var(--font-mono);
+    color: var(--yellow);
+    white-space: nowrap;
+    background: var(--panel);
+    border: 2.5px solid var(--yellow);
+    border-radius: 16px 12px 18px 12px;
+    box-shadow: 5px 6px 0 var(--yellow-dark);
+    transition: transform 0.4s cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+  #rollback-toast.on {
+    transform: translate(-50%, 0);
+  }
+
+  /* Logo wobble */
+  .brand svg {
+    transform-origin: 50% 100%;
+  }
+  .brand:hover svg,
+  .brand.boing svg {
+    animation: logo-boing 0.8s cubic-bezier(0.3, 1.8, 0.5, 1);
+  }
+  @keyframes logo-boing {
+    30% { transform: scale(1.15, 0.8) rotate(-6deg); }
+    60% { transform: scale(0.92, 1.12) translateY(-4px) rotate(3deg); }
+  }
+  .logo-tip {
+    position: absolute;
+    left: 0;
+    top: calc(100% + 6px);
+    z-index: 50;
+    padding: 6px 12px;
+    font: 600 15px var(--font-hand);
+    color: var(--yellow);
+    white-space: nowrap;
+    background: var(--panel-2);
+    border: 2px solid var(--yellow);
+    border-radius: 12px 16px 10px 14px;
+    transform: rotate(-3deg);
+    pointer-events: none;
+    animation: tip-in 2.2s both;
+  }
+  @keyframes tip-in {
+    0% { opacity: 0; transform: translateY(6px) rotate(-3deg); }
+    12%, 80% { opacity: 1; transform: rotate(-3deg); }
+    100% { opacity: 0; }
+  }
+
+  /* Self-drawing diagrams */
+  svg[data-sketch] text {
+    transition: opacity 0.6s;
+  }
+  svg[data-sketch].sketching text {
+    opacity: 0;
+  }
+  svg[data-sketch].sketched text {
+    opacity: 1;
+  }
+
+  /* COMMIT; copy button */
+  .code-wrap {
+    position: relative;
+  }
+  .copy-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    min-height: 34px;
+    padding: 0 12px;
+    font: 700 13px var(--font-mono);
+    color: var(--text-2);
+    background: var(--panel);
+    border: 2px solid var(--line);
+    border-radius: 12px 8px 14px 10px;
+    cursor: pointer;
+    opacity: 0.85;
+    transition: transform 0.25s, background 0.25s, color 0.25s, border-color 0.25s;
+  }
+  .copy-btn:hover {
+    color: var(--yellow);
+    border-color: var(--yellow);
+    opacity: 1;
+  }
+  .copy-btn.ok {
+    color: var(--bg);
+    background: #86e3c4;
+    border-color: #86e3c4;
+    transform: rotate(-4deg) scale(1.06);
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .brand:hover svg, .brand.boing svg { animation: none; }
+    .tumble, .tumble.back { transition: none; transform: none !important; }
+  }
+</style>
+
+<script>
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+  /* ---------- DROP TABLE (Konami code) ---------- */
+  const toast = document.getElementById('rollback-toast')!;
+  let dropping = false;
+
+  function visibleBlocks(): HTMLElement[] {
+    const picked: HTMLElement[] = [];
+    const candidates = document.querySelectorAll<HTMLElement>(
+      '.site-header > *, main h1, main h2, main h3, main p, main li, main img, main pre, main table, main figure, main svg, main .btn, main a.card, main .term, footer > *'
+    );
+    for (const el of candidates) {
+      const r = el.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > innerHeight || r.width === 0) continue;
+      if (picked.some((p) => p.contains(el))) continue;
+      picked.push(el);
+    }
+    return picked.slice(0, 80);
+  }
+
+  async function dropTable() {
+    if (dropping) return;
+    toast.textContent = 'DROP TABLE page;';
+    if (reduce) {
+      toast.classList.add('on');
+      await wait(1200);
+      toast.textContent = 'ROLLBACK; -- phew';
+      await wait(1200);
+      toast.classList.remove('on');
+      return;
+    }
+    dropping = true;
+    const els = visibleBlocks();
+    els.forEach((el) => {
+      el.style.setProperty('--dy', `${innerHeight + 200 + Math.random() * 400}px`);
+      el.style.setProperty('--rot', `${Math.random() * 60 - 30}deg`);
+      el.style.transitionDelay = `${Math.random() * 0.35}s`;
+      el.classList.add('tumble');
+    });
+    await wait(1700);
+    toast.textContent = 'ROLLBACK; -- phew';
+    toast.classList.add('on');
+    await wait(500);
+    els.forEach((el) => { el.style.transitionDelay = `${Math.random() * 0.2}s`; el.classList.add('back'); });
+    await wait(1100);
+    els.forEach((el) => {
+      el.classList.remove('tumble', 'back');
+      el.style.removeProperty('--dy');
+      el.style.removeProperty('--rot');
+      el.style.transitionDelay = '';
+    });
+    await wait(900);
+    toast.classList.remove('on');
+    dropping = false;
+  }
+
+  const konami = ['arrowup', 'arrowup', 'arrowdown', 'arrowdown', 'arrowleft', 'arrowright', 'arrowleft', 'arrowright', 'b', 'a'];
+  let pos = 0;
+  addEventListener('keydown', (e) => {
+    const t = e.target as HTMLElement;
+    if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+    const k = e.key.toLowerCase();
+    pos = k === konami[pos] ? pos + 1 : k === konami[0] ? 1 : 0;
+    if (pos === konami.length) { pos = 0; dropTable(); }
+  });
+
+  /* ---------- Logo wobble ---------- */
+  const brand = document.querySelector<HTMLAnchorElement>('.brand');
+  if (brand) {
+    brand.style.position = 'relative';
+    brand.addEventListener('click', (e) => {
+      if (location.pathname !== '/') return; // elsewhere it's just the home link
+      e.preventDefault();
+      brand.classList.remove('boing');
+      void brand.offsetWidth;
+      brand.classList.add('boing');
+      brand.querySelector('.logo-tip')?.remove();
+      const tip = document.createElement('span');
+      tip.className = 'logo-tip';
+      tip.textContent = `query executed in 0.00${1 + Math.floor(Math.random() * 9)}s`;
+      brand.append(tip);
+      setTimeout(() => { tip.remove(); brand.classList.remove('boing'); }, 2300);
+    });
+  }
+
+  /* ---------- Self-drawing diagrams ---------- */
+  const sketches = document.querySelectorAll<SVGSVGElement>('svg[data-sketch]');
+  if (reduce || !('IntersectionObserver' in window)) sketches.forEach((svg) => svg.classList.add('sketched'));
+  if (!reduce && sketches.length && 'IntersectionObserver' in window) {
+    const strokes = (svg: SVGSVGElement) =>
+      [...svg.querySelectorAll<SVGGeometryElement>('path, rect, ellipse, circle, line, polyline')].filter((el) => {
+        const cs = getComputedStyle(el);
+        return cs.stroke !== 'none' && cs.strokeDasharray === 'none' && typeof el.getTotalLength === 'function';
+      });
+    const prepared = new Map<SVGSVGElement, { el: SVGGeometryElement; len: number }[]>();
+    sketches.forEach((svg) => {
+      const list = strokes(svg).map((el) => ({ el, len: el.getTotalLength() }));
+      list.forEach(({ el, len }) => {
+        el.style.strokeDasharray = `${len}`;
+        el.style.strokeDashoffset = `${len}`;
+      });
+      svg.classList.add('sketching');
+      prepared.set(svg, list);
+    });
+    const io = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        const svg = entry.target as SVGSVGElement;
+        io.unobserve(svg);
+        const list = prepared.get(svg) ?? [];
+        list.forEach(({ el, len }, i) => {
+          el.style.transition = `stroke-dashoffset ${0.4 + len / 700}s ease ${i * 0.08}s`;
+          el.style.strokeDashoffset = '0';
+        });
+        const total = list.reduce((m, { len }, i) => Math.max(m, (0.4 + len / 700 + i * 0.08) * 1000), 0);
+        setTimeout(() => svg.classList.replace('sketching', 'sketched'), Math.min(total, 2500));
+        setTimeout(() => list.forEach(({ el }) => {
+          el.style.transition = '';
+          el.style.strokeDasharray = '';
+          el.style.strokeDashoffset = '';
+        }), total + 100);
+      }
+    }, { threshold: 0.35 });
+    sketches.forEach((svg) => io.observe(svg));
+  }
+
+  /* ---------- COMMIT; copy buttons ---------- */
+  document.querySelectorAll<HTMLPreElement>('.prose pre').forEach((pre) => {
+    const wrap = document.createElement('div');
+    wrap.className = 'code-wrap';
+    pre.replaceWith(wrap);
+    wrap.append(pre);
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'copy-btn';
+    btn.textContent = 'Copy';
+    btn.setAttribute('aria-label', 'Copy code');
+    let t: ReturnType<typeof setTimeout>;
+    btn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(pre.innerText);
+        btn.textContent = 'COMMIT; ✓';
+        btn.classList.add('ok');
+      } catch {
+        btn.textContent = 'ROLLBACK; ✗';
+      }
+      clearTimeout(t);
+      t = setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('ok'); }, 1800);
+    });
+    wrap.append(btn);
+  });
+</script>

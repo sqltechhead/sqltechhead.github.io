@@ -7,7 +7,7 @@ const fills = ['#E0A06E', '#CFC9DE', '#FFC857'];
 const boxes = [40, 290, 540].map((x, i) => ({ x, fill: fills[i], label: labels[i], note: notes[i] }));
 const dots = [180, 430].flatMap((x, j) => [0, 0.8, 1.6].map((d) => ({ x, fill: fills[j], delay: d + j * 0.4 })));
 ---
-<svg class="medallion" viewBox="0 0 720 190" role="img" aria-label={`Data flowing from ${labels.join(' to ')}`}>
+<svg class="medallion" data-sketch viewBox="0 0 720 190" role="img" aria-label={`Data flowing from ${labels.join(' to ')}`}>
   <defs>
     <filter id="md-rough">
       <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="4" />

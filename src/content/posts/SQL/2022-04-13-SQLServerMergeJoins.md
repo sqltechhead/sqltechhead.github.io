@@ -11,3 +11,6 @@ A Merge join is another physical join type SQL uses to join 2 datasets together.
 ## Merge Joins
 Now 1 thing to keep in mind. <mark>A merge join needs its data sorted exactly the same way to be used.</mark> This is either done by using an existing index, or SQL will add a sort operator to the plan and sort it the way it needs it. 
 
+<div class="widget" data-widget="joins" data-algorithm="merge"></div>
+
+

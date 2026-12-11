@@ -62,6 +62,12 @@ Plus one-off posts on MongoDB replica sets and Postman.
 | 📌 Taped-on post cards | Latest posts on the home page lift and tilt on hover |
 | 〰️ Squiggly links and highlighter | Links in posts go wavy on hover; `<mark>text</mark>` in a post is highlighted as it scrolls into view |
 | 📊 Reading progress | Posts show a progress bar and a "rows scanned" pill |
+| 🧪 Interactive explainers | Join visualiser (Nested Loop and Merge Join posts), granule skipper (Indexing in ClickHouse), lock escalation meter (Paging Techniques). Embed one in any post with `<div class="widget" data-widget="joins"></div>` (`joins`, `granules` or `locks`) |
+| ✍️ Self-drawing diagrams | Any `<svg data-sketch>` draws itself in as it scrolls into view |
+| 📋 Copy buttons | Every code block in a post gets a Copy button that flips to `COMMIT; ✓` |
+| 🔎 Search that "thinks" | `/search/` shows an Index Seek or Table Scan plan line as you type |
+| 🕳️ 404 page | Types a query for the missing page, returns 0 rows and suggests close matches |
+| 🥚 Easter eggs | Click the logo on the home page, or type the Konami code (↑↑↓↓←→←→BA) anywhere |
 | 📖 Series navigation | Every post shows its part number, the whole series and next/previous links |
 | 🔍 Search | `/search/` searches titles, topics and post text |
 | 🏷️ Topics | `/categories/` and `/tags/` |
@@ -129,6 +135,8 @@ Callouts use the same syntax as before:
 | Post page layout | `src/pages/posts/[slug].astro` |
 | The hand-drawn diagrams | `src/components/IndexSeekDiagram.astro`, `src/components/MedallionDoodle.astro` |
 | Animations (hero, cards, reading progress, highlighter) | `src/components/SqlHero.astro`, `PostCard.astro`, `ReadingProgress.astro`, `Highlighter.astro` |
+| Interactive explainers in posts | `src/components/Widgets.astro` |
+| Easter eggs, self-drawing diagrams, copy buttons | `src/components/FunStuff.astro` |
 | Colours, fonts and post styling | `src/styles/global.css` |
 | About page (bio, skills, job history) | `src/pages/about.astro` |
 

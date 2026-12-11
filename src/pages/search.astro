@@ -16,6 +16,8 @@ import Page from '../layouts/Page.astro';
   const list = document.querySelector<HTMLUListElement>('#results')!;
   const status = document.querySelector<HTMLParagraphElement>('#status')!;
   let index: Entry[] = [];
+  let planTimer: ReturnType<typeof setTimeout>;
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 
@@ -25,6 +27,7 @@ import Page from '../layouts/Page.astro';
     if (words.length) params.set('q', input.value); else params.delete('q');
     history.replaceState(null, '', `${location.pathname}${params.size ? `?${params}` : ''}`);
     if (!words.length) { list.innerHTML = ''; status.textContent = ''; return; }
+    status.innerHTML = '<span class="plan">-- optimising plan</span><span class="dots" aria-hidden="true"></span>';
     const scored = index
       .map((e) => {
         const title = e.title.toLowerCase();
@@ -41,7 +44,13 @@ import Page from '../layouts/Page.astro';
       })
       .filter((r) => r.score > 0)
       .sort((a, b) => b.score - a.score);
-    status.textContent = `${scored.length} ${scored.length === 1 ? 'post' : 'posts'} found`;
+    clearTimeout(planTimer);
+    const n = scored.length;
+    planTimer = setTimeout(() => {
+      status.innerHTML = n
+        ? `<span class="plan"><b>Index Seek</b> on posts · ${n} ${n === 1 ? 'row' : 'rows'}</span>`
+        : `<span class="plan"><b class="bad">Table Scan</b> on posts · 0 rows · try another word</span>`;
+    }, reduceMotion ? 0 : 350);
     list.innerHTML = scored
       .map(({ e }) => `<li><a href="${e.url}"><span class="dot" style="background:${e.color}"></span><span><strong>${esc(e.title)}</strong><small>${e.date} · ${esc(e.series)}</small></span></a></li>`)
       .join('');
@@ -76,6 +85,22 @@ import Page from '../layouts/Page.astro';
   .status {
     color: var(--muted);
     min-height: 1.6em;
+    font: 15px var(--font-mono);
+  }
+  .status :global(b) {
+    color: var(--yellow);
+  }
+  .status :global(b.bad) {
+    color: #ff8a7a;
+  }
+  .status :global(.dots)::after {
+    content: '';
+    animation: dots 1s steps(4) infinite;
+  }
+  @keyframes dots {
+    25% { content: '.'; }
+    50% { content: '..'; }
+    75% { content: '...'; }
   }
   .results {
     list-style: none;

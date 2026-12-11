@@ -24,6 +24,9 @@ In addition to these, ClickHouse supports **data skipping indexes**, which <mar
 *   During query execution, ClickHouse compares the query predicate to these min/max values to determine whether a block can be skipped.
 *   **Best for**: Range queries on numeric or date fields.
 
+<div class="widget" data-widget="granules"></div>
+
+
 * * *
 
 ### 2. **Set Index**

@@ -1,6 +1,133 @@
 ---
 import Page from '../layouts/Page.astro';
 ---
-<Page title="Page not found" lede="That page doesn't exist, or it has moved.">
-  <p><a class="btn btn-primary" href="/">Back to the home page</a> &nbsp; <a class="btn" href="/search/">Search posts</a></p>
+<Page title="0 rows returned" lede="That page doesn't exist, or it has moved.">
+  <div class="term" aria-label="A query for this page that returns no rows">
+    <div class="top" aria-hidden="true"><i></i><i></i><i></i><span>404.sql</span></div>
+    <pre class="q" id="q"></pre>
+    <p class="zero" id="zero">(0 rows affected) · Msg 404, Level 16: page not found</p>
+    <div class="sugg" id="sugg" hidden>
+      <p class="sugg-title">↳ Did you mean one of these?</p>
+      <ul id="sugg-list"></ul>
+    </div>
+  </div>
+  <p class="ctas"><a class="btn btn-primary" href="/">Back to the home page</a> <a class="btn" href="/search/">Search posts</a></p>
 </Page>
+
+<style>
+  .term {
+    max-width: 760px;
+    background: var(--panel);
+    border: 2.5px solid var(--text);
+    border-radius: var(--wobble-a);
+    box-shadow: 8px 9px 0 var(--yellow-dark);
+    overflow: hidden;
+  }
+  .top {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 12px 16px;
+    border-bottom: 2px solid var(--line);
+  }
+  .top i { width: 13px; height: 13px; border-radius: 50%; border: 2px solid var(--text); }
+  .top i:nth-child(1) { background: #ff8a7a; }
+  .top i:nth-child(2) { background: var(--yellow); }
+  .top i:nth-child(3) { background: #86e3c4; }
+  .top span { margin-left: auto; font: 14px var(--font-hand); color: var(--muted); }
+  .q {
+    margin: 0;
+    padding: 18px 20px;
+    min-height: 5.2em;
+    font: 16px/1.6 var(--font-mono);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .q :global(.kw) { color: var(--yellow); font-weight: 700; }
+  .q :global(.str) { color: #8db8ff; }
+  .q :global(.caret) {
+    display: inline-block;
+    width: 0.55em;
+    height: 1.1em;
+    background: var(--text);
+    vertical-align: -0.2em;
+    animation: blink 1s steps(1) infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+  .zero {
+    margin: 0;
+    padding: 0 20px 18px;
+    font: 15px var(--font-mono);
+    color: var(--muted);
+    transition: opacity 0.4s;
+  }
+  .sugg { padding: 0 20px 20px; animation: up 0.5s both; }
+  .sugg-title { margin: 0 0 6px; font-family: var(--font-hand); font-weight: 600; color: var(--yellow); }
+  .sugg ul { list-style: none; margin: 0; padding: 0; }
+  .sugg :global(a) { display: block; padding: 6px 0; font-weight: 700; text-decoration: none; }
+  .sugg :global(a:hover) { color: var(--yellow); }
+  .sugg :global(small) { display: block; font-weight: 400; color: var(--muted); font-size: 14px; }
+  @keyframes up { from { opacity: 0; transform: translateY(8px); } }
+  .ctas { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 36px; }
+  .js .zero { opacity: 0; }
+  .js .zero.in { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) {
+    .sugg { animation: none; }
+  }
+</style>
+
+<script>
+  import { highlightSql } from '../lib/sql-highlight';
+
+  type Entry = { title: string; url: string; series: string; topics: string; text: string };
+  const q = document.getElementById('q')!;
+  const zero = document.getElementById('zero')!;
+  const sugg = document.getElementById('sugg')!;
+  const list = document.getElementById('sugg-list')!;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+
+  const path = decodeURIComponent(location.pathname).replace(/'/g, "''").slice(0, 80);
+  const sql = `SELECT *\nFROM sqltechhead.posts\nWHERE url = '${path}';`;
+
+  async function suggest() {
+    try {
+      const index: Entry[] = await fetch('/search-index.json').then((r) => r.json());
+      const words = location.pathname.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 2 && w !== 'posts');
+      let picks = index
+        .map((e) => {
+          const hay = `${e.title} ${e.series} ${e.topics} ${e.url}`.toLowerCase();
+          return { e, score: words.reduce((s, w) => s + (hay.includes(w) ? 1 : 0), 0) };
+        })
+        .filter((r) => r.score > 0)
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 3)
+        .map((r) => r.e);
+      if (!picks.length) picks = index.slice(0, 3);
+      list.innerHTML = picks.map((e) => `<li><a href="${e.url}">${esc(e.title)}<small>${esc(e.series)}</small></a></li>`).join('');
+      sugg.hidden = false;
+    } catch {
+      /* no suggestions, the buttons below still work */
+    }
+  }
+
+  async function run() {
+    if (reduce) {
+      q.innerHTML = highlightSql(sql);
+      zero.classList.add('in');
+      suggest();
+      return;
+    }
+    for (let i = 1; i <= sql.length; i++) {
+      q.innerHTML = highlightSql(sql.slice(0, i)) + '<span class="caret"></span>';
+      await wait(sql[i - 1] === '\n' ? 200 : 32);
+    }
+    q.innerHTML = highlightSql(sql);
+    await wait(350);
+    zero.classList.add('in');
+    await wait(600);
+    suggest();
+  }
+  run();
+</script>

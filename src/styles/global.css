@@ -94,6 +94,24 @@ img {
   white-space: nowrap;
 }
 
+/* Diagrams with data-sketch draw themselves in (FunStuff.astro). Hidden until the script
+   has prepared them, with a fallback in case it never runs. */
+.js svg[data-sketch]:not(.sketching) {
+  opacity: 0;
+  animation: sketch-fallback 0s 3s forwards;
+}
+.js svg[data-sketch].sketching,
+.js svg[data-sketch].sketched {
+  opacity: 1;
+  animation: none;
+}
+@keyframes sketch-fallback {
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .js svg[data-sketch] { opacity: 1; animation: none; }
+}
+
 /* A gentle bob on hover for cards and buttons */
 .lift {
   transition: transform 0.2s cubic-bezier(0.3, 1.6, 0.5, 1);
