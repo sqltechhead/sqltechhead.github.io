@@ -22,11 +22,11 @@ export const SERIES: Series[] = [
     blurb: 'Syntax, data types, functions and source control.' },
   { slug: 'ai-at-home', name: 'AI at home', mark: 'AI', color: '#F59EC5', categories: ['AI'],
     blurb: 'Hands-on AI projects for data engineers: coding agents, RAG, MCP, evals and more.' },
-  { slug: 'databricks', name: 'Databricks', mark: 'DB', color: '#FFAA6B', categories: ['Databricks', 'YamlPipelines'],
-    blurb: 'Terraform, the REST API and Azure DevOps job matrices.' },
+  { slug: 'databricks', name: 'Databricks', mark: 'DB', color: '#FFAA6B', categories: ['Databricks'],
+    blurb: 'Getting started with Databricks, deploying it with Terraform, and the REST API.' },
 ];
 
 export const OTHER: Series = {
   slug: 'more', name: 'More posts', mark: '+', color: '#B9B3CF', categories: [],
-  blurb: 'One-off posts on MongoDB, Postman and more.',
+  blurb: 'One-off posts on MongoDB, Postman, Azure DevOps pipelines and more.',
 };
