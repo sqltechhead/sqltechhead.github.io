@@ -50,7 +50,7 @@ The loop I've settled into looks like this:
 - **Explore:** get the agent to read the codebase before it changes anything. On this site it read the layouts, the global CSS and the series config before touching a thing, which is why the new bits use my colours, my fonts and my wobbly borders instead of some generic default.
 - **Plan:** agree what's being built before any code exists. For the fun stuff I asked for mockups first, picked the ones I liked, and only then said "build them all".
 - **Build:** one thing per branch, one PR per idea. Small PRs are the only ones you'll actually review properly.
-- **Check:** build it, run it, look at it. More on this below, because it's where the bugs got caught.
+- **Check:** build it, run it, look at it. A passing build isn't proof; opening the page and seeing it work is.
 - **Review:** read the diff like a junior wrote it. Because, in a sense, one did.
 - **Capture:** when something goes wrong, fix the cause in the agent's instructions, not just the code.
 
@@ -72,18 +72,6 @@ Here's the honest list, straight from the repo:
 Plus 14 post ideas logged as GitHub issues, this being the first of them.
 
 The proofread alone touched 35 files: 483 lines in, 489 out.
-
-## Where it went wrong
-
-This is the bit that matters, so I'm not going to pretend it was all smooth.
-
-**Bugs that only showed up when it was run.** The ClickHouse granule widget wrote its "rows skipped" number into the first square of the grid instead of the counter, because two things shared a class name. The DROP TABLE easter egg left the home page terminal standing while everything else fell off the screen. The "mark as read" tracker ticked posts off when you'd only scrolled halfway. The share images were missing their footer because of a box-sizing quirk. Every one of those passed the build. <mark>None of them would have been caught by "it compiles"; they were caught by actually opening the page and looking at it.</mark> The agent took screenshots in a headless browser and checked them, and that's now a non-negotiable step for me.
-
-**Things that weren't bugs at all.** After merging, I couldn't see the new home page on my phone and assumed it was broken. It was Safari showing me a cached copy. A private tab fixed it. Not every problem is the AI's fault, if I'm honest.
-
-**Process gaps.** The agent was opening PRs as *me*, using my GitHub sign-in, which means GitHub won't let me approve them. If you want a proper review gate, give the agent its own account (a bot user with write access) so you can be the reviewer rather than the author. That one's on my to-do list.
-
-**Voice.** Left to its defaults, AI writing is polished, bullet-heavy and bland. My ClickHouse series from last year already drifted that way. So I had the agent read every post and write down how I actually sound: the "run the below", the real numbers, the admitting when I've forced a demo. That lives in `CLAUDE.md` in the repo now, and it's what this post was drafted against. You can judge whether it worked.
 
 ## What I'd tell another data engineer
 
