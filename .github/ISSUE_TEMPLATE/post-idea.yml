@@ -1,0 +1,43 @@
+name: Post idea
+description: Log an idea for a blog post
+title: "Post: "
+labels: ["post-idea"]
+body:
+  - type: input
+    id: pitch
+    attributes:
+      label: One-line pitch
+      description: What will a reader understand after reading it?
+      placeholder: How ClickHouse picks a join algorithm, and when to override it
+    validations:
+      required: true
+  - type: dropdown
+    id: series
+    attributes:
+      label: Series
+      options:
+        - ClickHouse
+        - Databricks
+        - SQL Server
+        - AI at home
+        - Home Data Platform
+        - One-off
+  - type: textarea
+    id: outline
+    attributes:
+      label: Rough outline
+      description: Headings or bullet points. Fine to leave rough.
+      value: |
+        1.
+        2.
+        3.
+  - type: textarea
+    id: diagram
+    attributes:
+      label: Diagram or demo idea
+      description: The one picture or demo that makes it click
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes and links
+      description: Docs, articles, repos, things to try
