@@ -3,6 +3,10 @@
 //   <div class="widget" data-widget="joins" data-algorithm="merge"></div>
 //   <div class="widget" data-widget="granules"></div>
 //   <div class="widget" data-widget="locks" data-threshold="4000"></div>
+//   <div class="widget" data-widget="partitions"></div>
+//   <div class="widget" data-widget="isolation" data-scenario="dirty"></div>
+//   <div class="widget" data-widget="sql" data-title="…" data-setup="CREATE TABLE …;">SELECT …</div>
+//     (runs DuckDB in the browser; the div's text is the starting query)
 // Included on the post page; it does nothing on posts without placeholders.
 ---
 <style is:global>
@@ -69,7 +73,57 @@
   }
   .w-locks.esc .w-stamp { opacity: 1; transform: rotate(-8deg) scale(1); }
 
+  /* runnable SQL */
+  .w-sql textarea {
+    width: 100%; min-height: 150px; padding: 14px 16px; resize: vertical;
+    font: 15px/1.6 var(--font-mono); color: var(--text); background: #0f1122;
+    border: 2px solid var(--line); border-radius: 14px 10px 16px 12px; tab-size: 2;
+  }
+  .w-sql textarea:focus { outline: none; border-color: var(--yellow); }
+  .w-sql .w-ctl { margin: 12px 0 0; }
+  .w-sql .w-ghost {
+    min-height: 44px; padding: 0 14px; font: 600 15px var(--font-hand); cursor: pointer;
+    color: var(--text-2); background: none; border: 2px solid var(--line); border-radius: 14px 10px 16px 12px;
+  }
+  .w-status { font: 14px var(--font-mono); color: var(--muted); }
+  .w-status.err { color: #ff8a7a; }
+  .w-out { margin-top: 14px; max-height: 340px; overflow: auto; border-radius: 12px; }
+  .prose .w-out table { display: table; font: 13px var(--font-mono); }
+  .prose .w-out th, .prose .w-out td { padding: 6px 10px; white-space: nowrap; }
+  .prose .w-out th { position: sticky; top: 0; background: var(--panel-2); }
+
+  /* partitions */
+  .w-nodes { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+  .w-node {
+    min-height: 92px; padding: 6px; display: flex; flex-direction: column; gap: 4px;
+    border: 2px solid var(--line); border-radius: 10px 14px 9px 12px; transition: 0.3s;
+  }
+  .w-node small { font: 600 12px var(--font-hand); color: var(--muted); }
+  .w-node .dots { display: flex; flex-wrap: wrap; gap: 3px; }
+  .w-node .dots i { width: 7px; height: 7px; border-radius: 50%; }
+  .w-node.hit { border-color: var(--yellow); box-shadow: 0 0 0 4px rgba(255, 200, 87, 0.2); }
+  .w-node.hot { background: rgba(255, 138, 122, 0.12); }
+  .w-node.dim { opacity: 0.35; }
+
+  /* isolation */
+  .w-iso table { display: table; width: 100%; font: 14px var(--font-mono); }
+  .prose .w-iso th { font: 700 15px var(--font-hand); }
+  .prose .w-iso td { vertical-align: top; padding: 8px 10px; }
+  .prose .w-iso tbody tr { opacity: 0; transition: opacity 0.35s; }
+  .prose .w-iso tbody tr.in { opacity: 1; }
+  .prose .w-iso tbody tr:nth-child(odd) { background: none; }
+  .w-iso td.wait { color: #ff8a7a; }
+  .w-iso td.read { color: #8db8ff; }
+  .w-verdict {
+    display: inline-block; margin-top: 14px; padding: 6px 14px; font: 700 16px var(--font-hand);
+    border-radius: 14px 10px 16px 12px; transform: rotate(-1.5deg);
+  }
+  .w-verdict.good { background: #86e3c4; color: var(--bg); }
+  .w-verdict.bad { background: #ff8a7a; color: var(--bg); }
+  .w-verdict.meh { background: var(--yellow); color: var(--bg); }
+
   @media (max-width: 640px) {
+    .w-nodes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .w-joins { grid-template-columns: 1fr; }
     .w-grid { grid-template-columns: repeat(8, minmax(0, 1fr)); }
   }
@@ -231,6 +285,210 @@
     update();
   }
 
-  const widgets: Record<string, (el: HTMLElement) => void> = { joins, granules, locks };
+  /* ---------- Runnable SQL (DuckDB in the browser) ---------- */
+  const DUCKDB = 'https://cdn.jsdelivr.net/npm/@duckdb/duckdb-wasm@1.32.0';
+  let dbPromise: Promise<any> | null = null;
+  function getDb() {
+    dbPromise ??= (async () => {
+      const duckdb: any = await import(/* @vite-ignore */ `${DUCKDB}/+esm`);
+      const bundle = await duckdb.selectBundle(duckdb.getJsDelivrBundles());
+      const workerUrl = URL.createObjectURL(new Blob([`importScripts("${bundle.mainWorker}");`], { type: 'text/javascript' }));
+      const db = new duckdb.AsyncDuckDB(new duckdb.VoidLogger(), new Worker(workerUrl));
+      await db.instantiate(bundle.mainModule, bundle.pthreadWorker);
+      URL.revokeObjectURL(workerUrl);
+      return db;
+    })();
+    return dbPromise;
+  }
+  const escHtml = (v: unknown) => String(v).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+  const cell = (v: unknown) => (v === null || v === undefined ? 'NULL' : typeof v === 'bigint' ? v.toLocaleString('en-GB') : typeof v === 'number' ? v.toLocaleString('en-GB', { maximumFractionDigits: 4 }) : v instanceof Date ? v.toISOString().slice(0, 19).replace('T', ' ') : String(v));
+
+  function sql(root: HTMLElement) {
+    const query = (root.textContent ?? '').trim();
+    const setup = root.dataset.setup ?? '';
+    const title = root.dataset.title ?? 'Try it: run the SQL';
+    root.innerHTML = `
+      <div class="w-sql">
+        <p class="w-title"></p>
+        <p class="w-sub">Edit the query and press Run. It runs in DuckDB, right here in your browser, so nothing is sent anywhere. The first run downloads the engine (a few MB).</p>
+        <textarea spellcheck="false" aria-label="SQL query"></textarea>
+        <div class="w-ctl">
+          <button type="button" class="w-btn">Run</button>
+          <button type="button" class="w-ghost">Reset</button>
+          <span class="w-status" aria-live="polite"></span>
+        </div>
+        <div class="w-out"></div>
+      </div>`;
+    root.querySelector('.w-title')!.textContent = title;
+    const ta = root.querySelector('textarea')!;
+    const status = root.querySelector<HTMLElement>('.w-status')!;
+    const out = root.querySelector<HTMLElement>('.w-out')!;
+    ta.value = query;
+    let conn: any = null;
+    async function run() {
+      status.className = 'w-status';
+      status.textContent = conn ? 'Running…' : 'Starting DuckDB…';
+      try {
+        if (!conn) {
+          const db = await getDb();
+          conn = await db.connect();
+          if (setup) await conn.query(setup);
+        }
+        const t = performance.now();
+        const res = await conn.query(ta.value);
+        const ms = performance.now() - t;
+        const cols: string[] = res.schema.fields.map((f: any) => f.name);
+        const rows = res.toArray().map((r: any) => r.toJSON());
+        const shown = rows.slice(0, 200);
+        out.innerHTML = cols.length
+          ? `<table><thead><tr>${cols.map((c) => `<th>${escHtml(c)}</th>`).join('')}</tr></thead><tbody>${shown
+              .map((r: any) => `<tr>${cols.map((c) => `<td>${escHtml(cell(r[c]))}</td>`).join('')}</tr>`)
+              .join('')}</tbody></table>`
+          : '';
+        status.textContent = `${rows.length.toLocaleString('en-GB')} row${rows.length === 1 ? '' : 's'} in ${ms < 10 ? ms.toFixed(1) : Math.round(ms)} ms${rows.length > shown.length ? ' (showing the first 200)' : ''}`;
+      } catch (err) {
+        status.className = 'w-status err';
+        status.textContent = String((err as Error)?.message ?? err).split('\n')[0];
+        if (!conn) dbPromise = null;
+      }
+    }
+    root.querySelector('.w-btn')!.addEventListener('click', run);
+    root.querySelector('.w-ghost')!.addEventListener('click', () => { ta.value = query; out.innerHTML = ''; status.textContent = ''; });
+    ta.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); run(); }
+    });
+  }
+
+  /* ---------- Cosmos DB partition key picker ---------- */
+  function partitions(root: HTMLElement) {
+    const id = `w${++uid}`;
+    // A small, made-up sample of UK addresses: a few big postcode areas and lots of small ones
+    const areas: [string, string, number][] = [['B', 'West Midlands', 14], ['M', 'Greater Manchester', 12], ['L', 'Merseyside', 8], ['LS', 'West Yorkshire', 7], ['CT', 'Kent', 5], ['ME', 'Kent', 4], ['BS', 'Bristol', 6], ['CF', 'South Glamorgan', 4], ['EH', 'Edinburgh', 5], ['G', 'Glasgow', 7], ['NE', 'Tyne and Wear', 5], ['PL', 'Devon', 3], ['EX', 'Devon', 3], ['TR', 'Cornwall', 2], ['YO', 'North Yorkshire', 3], ['IV', 'Highland', 1], ['LD', 'Powys', 1], ['ZE', 'Shetland', 1]];
+    const docs: { prefix: string; county: string; postcode: string; id: string }[] = [];
+    let n = 0;
+    for (const [p, c, w] of areas) for (let i = 0; i < w * 2; i++) {
+      n++;
+      docs.push({ prefix: p, county: c, postcode: `${p}${1 + (i % 9)} ${1 + ((i * 7) % 9)}${'ABDEFGHJLN'[i % 10]}${'PQRSTUWXYZ'[(i * 3) % 10]}`, id: `addr-${n}` });
+    }
+    const target = docs.find((d) => d.prefix === 'CT')!;
+    const hash = (s: string) => { let h = 2166136261; for (const ch of s) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return Math.abs(h); };
+    const NODES = 12;
+    const keys: Record<string, { label: string; key: (d: (typeof docs)[number]) => string; logical: string; note: string; query: 'one' | 'all' }> = {
+      prefix: { label: 'PostCodePrefix', key: (d) => d.prefix, logical: '124', query: 'one', note: 'Reads by postcode go straight to one partition, but big areas like Birmingham pile up: hot partitions, and a risk of hitting the 20 GB logical partition limit.' },
+      county: { label: 'County', key: (d) => d.county, logical: '92', query: 'one', note: "Even fewer logical partitions than postcode areas, so the hot spots get worse. Fine if you always query by county; not great for writes." },
+      id: { label: 'id', key: (d) => d.id, logical: '~30M', query: 'all', note: 'Writes spread perfectly across every node. But a lookup by postcode has no idea where to look, so it fans out to every partition: a costly cross-partition query.' },
+      synth: { label: 'PostCodePrefix + PostCodeSuffix', key: (d) => d.postcode, logical: '~1.8M', query: 'one', note: 'The sweet spot for this app: writes spread nicely, and a lookup by postcode still goes to exactly one partition.' },
+    };
+    root.innerHTML = `
+      <p class="w-title">Try it: pick a partition key</p>
+      <p class="w-sub">Each dot is an address document, coloured by its logical partition. Boxes are physical partitions (worker nodes). The highlighted boxes are the ones a lookup for <code>${target.postcode}</code> has to read.</p>
+      <div class="w-ctl"><label for="${id}k">Partition key</label>
+        <select id="${id}k">${Object.entries(keys).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join('')}</select></div>
+      <div class="w-nodes"></div>
+      <div class="w-meter"><div><b class="p-logical"></b>logical partitions (UK-wide)</div><div><b class="p-read"></b>nodes read for one postcode</div><div><b class="p-skew"></b>busiest node vs average</div></div>
+      <p class="w-note" aria-live="polite"></p>`;
+    const sel = root.querySelector('select')!;
+    const grid = root.querySelector<HTMLElement>('.w-nodes')!;
+    const palette = ['#FFC857', '#8DB8FF', '#86E3C4', '#FF8A7A', '#C9AEFF', '#FFAA6B'];
+    const update = () => {
+      const k = keys[sel.value];
+      const buckets: string[][] = Array.from({ length: NODES }, () => []);
+      for (const d of docs) buckets[hash(k.key(d)) % NODES].push(k.key(d));
+      const targetNode = hash(k.key(target)) % NODES;
+      const max = Math.max(...buckets.map((b) => b.length));
+      const avg = docs.length / NODES;
+      grid.innerHTML = buckets.map((b, i) => {
+        const hit = k.query === 'all' || i === targetNode;
+        const cls = ['w-node', hit ? 'hit' : 'dim', b.length > avg * 1.6 ? 'hot' : ''].join(' ');
+        return `<div class="${cls}"><small>node ${i + 1} · ${b.length}</small><span class="dots">${b.map((key) => `<i style="background:${palette[hash(key) % palette.length]}"></i>`).join('')}</span></div>`;
+      }).join('');
+      root.querySelector('.p-logical')!.textContent = k.logical;
+      root.querySelector('.p-read')!.textContent = k.query === 'all' ? `${NODES} of ${NODES}` : `1 of ${NODES}`;
+      root.querySelector('.p-skew')!.textContent = `${(max / avg).toFixed(1)}×`;
+      root.querySelector('.w-note')!.textContent = k.note;
+    };
+    sel.addEventListener('change', update);
+    update();
+  }
+
+  /* ---------- SQL Server isolation level simulator ---------- */
+  function isolation(root: HTMLElement) {
+    const id = `w${++uid}`;
+    type Step = [string, string, string?]; // session 1, session 2, class for the cell that matters
+    type Outcome = { steps: Step[]; verdict: string; tone: 'good' | 'bad' | 'meh' };
+    const LEVELS = ['Read Uncommitted', 'Read Committed', 'Read Committed Snapshot', 'Repeatable Read', 'Snapshot', 'Serializable'];
+    const scen: Record<string, { label: string; run: (lvl: string) => Outcome }> = {
+      dirty: {
+        label: 'Dirty read',
+        run: (l) => {
+          const start: Step[] = [['BEGIN TRAN', ''], ['UPDATE Stock SET Qty = 0 WHERE ID = 1', ''], ['', 'SELECT Qty FROM Stock WHERE ID = 1']];
+          if (l === 'Read Uncommitted') return { steps: [...start, ['', '→ 0 (uncommitted!)', 'read'], ['ROLLBACK', ''], ['', 'Qty was really 10 all along']], verdict: 'Dirty read: Session 2 saw data that never existed', tone: 'bad' };
+          if (l === 'Read Committed Snapshot' || l === 'Snapshot') return { steps: [...start, ['', '→ 10 (last committed version, from tempdb)', 'read'], ['ROLLBACK', '']], verdict: 'No dirty read, and no waiting either', tone: 'good' };
+          return { steps: [...start, ['', '… waiting for Session 1’s lock', 'wait'], ['ROLLBACK', ''], ['', '→ 10', 'read']], verdict: 'No dirty read, but Session 2 had to wait', tone: 'meh' };
+        },
+      },
+      nonrep: {
+        label: 'Non-repeatable read',
+        run: (l) => {
+          const start: Step[] = [['BEGIN TRAN', ''], ['SELECT Qty WHERE ID = 1  → 10', '']];
+          if (['Read Uncommitted', 'Read Committed', 'Read Committed Snapshot'].includes(l)) return { steps: [...start, ['', 'UPDATE Qty = 4 WHERE ID = 1; COMMIT'], ['SELECT Qty WHERE ID = 1  → 4', '', 'read'], ['COMMIT', '']], verdict: 'Non-repeatable read: same query, different answer', tone: 'bad' };
+          if (l === 'Snapshot') return { steps: [...start, ['', 'UPDATE Qty = 4 WHERE ID = 1; COMMIT'], ['SELECT Qty WHERE ID = 1  → 10 (snapshot)', '', 'read'], ['COMMIT', '']], verdict: 'Repeatable: Session 1 keeps reading its snapshot', tone: 'good' };
+          return { steps: [...start, ['', 'UPDATE Qty = 4 WHERE ID = 1 … waiting', 'wait'], ['SELECT Qty WHERE ID = 1  → 10', '', 'read'], ['COMMIT', ''], ['', 'update goes through; COMMIT']], verdict: 'Repeatable, but Session 2 was blocked until Session 1 finished', tone: 'meh' };
+        },
+      },
+      phantom: {
+        label: 'Phantom read',
+        run: (l) => {
+          const start: Step[] = [['BEGIN TRAN', ''], ['SELECT COUNT(*) FROM Orders  → 5', '']];
+          if (l === 'Serializable') return { steps: [...start, ['', 'INSERT INTO Orders … waiting (range lock)', 'wait'], ['SELECT COUNT(*) FROM Orders  → 5', '', 'read'], ['COMMIT', ''], ['', 'insert goes through; COMMIT']], verdict: 'No phantom, but the insert was blocked', tone: 'meh' };
+          if (l === 'Snapshot') return { steps: [...start, ['', 'INSERT INTO Orders …; COMMIT'], ['SELECT COUNT(*) FROM Orders  → 5 (snapshot)', '', 'read'], ['COMMIT', '']], verdict: 'No phantom, and no blocking', tone: 'good' };
+          return { steps: [...start, ['', 'INSERT INTO Orders …; COMMIT'], ['SELECT COUNT(*) FROM Orders  → 6', '', 'read'], ['COMMIT', '']], verdict: l === 'Repeatable Read' ? 'Phantom read: Repeatable Read locks the rows it read, not new ones' : 'Phantom read: a new row appeared mid-transaction', tone: 'bad' };
+        },
+      },
+      conflict: {
+        label: 'Update conflict',
+        run: (l) => {
+          const start: Step[] = [['BEGIN TRAN', 'BEGIN TRAN'], ['SELECT Qty WHERE ID = 1  → 10', 'SELECT Qty WHERE ID = 1  → 10'], ['UPDATE Qty = Qty - 5', '']];
+          if (l === 'Snapshot') return { steps: [...start, ['', 'UPDATE Qty = Qty - 1 … waiting', 'wait'], ['COMMIT', ''], ['', 'Msg 3960: Snapshot isolation transaction aborted due to update conflict', 'wait']], verdict: 'Update conflict: Session 2’s snapshot is out of date, so it fails', tone: 'meh' };
+          return { steps: [...start, ['', 'UPDATE Qty = Qty - 1 … waiting', 'wait'], ['COMMIT', ''], ['', 'update goes through → Qty = 4; COMMIT', 'read']], verdict: 'No error: writers queue up behind each other', tone: 'good' };
+        },
+      },
+    };
+    root.innerHTML = `
+      <p class="w-title">Try it: two sessions, one table</p>
+      <p class="w-sub">Pick a problem and an isolation level for both sessions, then play it out step by step.</p>
+      <div class="w-ctl">
+        <label for="${id}s">Scenario</label>
+        <select id="${id}s">${Object.entries(scen).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join('')}</select>
+        <label for="${id}l">Level</label>
+        <select id="${id}l">${LEVELS.map((l) => `<option${l === 'Read Committed' ? ' selected' : ''}>${l}</option>`).join('')}</select>
+        <button type="button" class="w-btn">Play</button>
+      </div>
+      <div class="w-iso"><table><thead><tr><th>Session 1</th><th>Session 2</th></tr></thead><tbody></tbody></table></div>
+      <span class="w-verdict" hidden></span>`;
+    const [sSel, lSel] = [...root.querySelectorAll('select')];
+    const body = root.querySelector('tbody')!;
+    const verdict = root.querySelector<HTMLElement>('.w-verdict')!;
+    let run = 0;
+    async function play() {
+      const me = ++run;
+      const o = scen[sSel.value].run(lSel.value);
+      verdict.hidden = true;
+      body.innerHTML = o.steps.map(([a, b, cls]) => `<tr><td class="${cls && a ? cls : ''}">${escHtml(a)}</td><td class="${cls && b ? cls : ''}">${escHtml(b)}</td></tr>`).join('');
+      for (const tr of body.rows) {
+        if (me !== run) return;
+        await wait(reduce ? 0 : 550);
+        tr.classList.add('in');
+      }
+      await wait(reduce ? 0 : 300);
+      verdict.textContent = o.verdict;
+      verdict.className = `w-verdict ${o.tone}`;
+      verdict.hidden = false;
+    }
+    root.querySelector('.w-btn')!.addEventListener('click', play);
+    if (root.dataset.scenario && scen[root.dataset.scenario]) sSel.value = root.dataset.scenario;
+  }
+
+  const widgets: Record<string, (el: HTMLElement) => void> = { joins, granules, locks, sql, partitions, isolation };
   document.querySelectorAll<HTMLElement>('[data-widget]').forEach((el) => widgets[el.dataset.widget!]?.(el));
 </script>

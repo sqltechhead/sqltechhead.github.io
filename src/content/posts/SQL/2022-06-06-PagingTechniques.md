@@ -107,6 +107,17 @@ It has looked through 5000 rows, so it has looked through the first 5000 rows in
 
 I stopped the query after the 132nd iteration. As you can see it has read 132000 rows to bring back 1000. As you can probably tell, <mark>when it comes to offset fetch when working with a dataset, you will end up reading the entire dataset</mark>, which, as you can imagine, with one as large as 10 million rows would be horribly expensive.
 
+<div class="widget" data-widget="sql" data-title="Try it: deep OFFSET vs keyset paging" data-setup="CREATE TABLE paging AS SELECT range AS UserAccountID, range % 97 AS ContactID, 'user ' || range AS Name FROM range(5000000);">-- 5 million rows. Jump 4 million rows in with OFFSET:
+SELECT UserAccountID, ContactID, Name
+FROM paging
+ORDER BY UserAccountID
+LIMIT 1000 OFFSET 4000000;
+-- Now swap in the keyset version and compare the timing:
+-- SELECT UserAccountID, ContactID, Name FROM paging
+-- WHERE UserAccountID > 4000000 ORDER BY UserAccountID LIMIT 1000;
+</div>
+
+
 ## Left Join Technique
 The left join technique is used with data modifications, so updates and deletes. The main high-level aim is to delete in batches and use the left join to reduce your dataset for you, to remove the need for complex looping scripts. Your data from your first test should be unaffected, so you can use the same setup data. Run the below query against the same database with execution plan on.
 

@@ -5,6 +5,7 @@ import Base from '../../layouts/Base.astro';
 import ReadingProgress from '../../components/ReadingProgress.astro';
 import Highlighter from '../../components/Highlighter.astro';
 import Widgets from '../../components/Widgets.astro';
+import Comments from '../../components/Comments.astro';
 import { getPosts, getSeries, seriesOf, postUrl, formatDate, readingTime, slugify, type Post } from '../../lib/posts';
 
 export async function getStaticPaths() {
@@ -31,7 +32,7 @@ const description = post.data.description ?? `${post.data.title} — part of the
   <Highlighter />
   <Widgets />
   <div class="layout container">
-    <article>
+    <article data-post-id={post.id}>
       <header class="post-head" style={`--c: ${s.color}`}>
         <a class="chip" href={`/series/${s.slug}/`}>
           <span class="dot" aria-hidden="true"></span>
@@ -66,6 +67,7 @@ const description = post.data.description ?? `${post.data.title} — part of the
           ) : <span />}
         </nav>
       )}
+      <Comments />
     </article>
 
     {isSeries && (
@@ -74,7 +76,7 @@ const description = post.data.description ?? `${post.data.title} — part of the
         <ol>
           {parts.map((p, n) => (
             <li>
-              <a href={postUrl(p)} aria-current={p.id === post.id ? 'page' : undefined}>
+              <a href={postUrl(p)} aria-current={p.id === post.id ? 'page' : undefined} data-read-id={p.id}>
                 <span class="n">{n + 1}</span>
                 <span>{p.data.title}</span>
               </a>

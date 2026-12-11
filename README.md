@@ -68,6 +68,11 @@ Plus one-off posts on MongoDB replica sets and Postman.
 | 🔎 Search that "thinks" | `/search/` shows an Index Seek or Table Scan plan line as you type |
 | 🕳️ 404 page | Types a query for the missing page, returns 0 rows and suggests close matches |
 | 🥚 Easter eggs | Click the logo on the home page, or type the Konami code (↑↑↓↓←→←→BA) anywhere |
+| ▶️ Runnable SQL | `<div class="widget" data-widget="sql" data-setup="CREATE TABLE …">SELECT …</div>` runs DuckDB in the reader's browser (Paging Techniques has one) |
+| 🧪 More explainers | `partitions` (Cosmos DB partition key picker) and `isolation` (two-session isolation level simulator) widgets |
+| ✅ Reading progress per series | Posts are ticked off as you finish them; series cards show "3 of 6 read" (stored in your browser only) |
+| 💬 Comments | giscus (GitHub Discussions), switched on by filling in `SITE.giscus` in `src/lib/site.ts` |
+| 🕒 Now page | `/now/`: what I'm working on and what I use (`src/pages/now.astro`) |
 | 📖 Series navigation | Every post shows its part number, the whole series and next/previous links |
 | 🔍 Search | `/search/` searches titles, topics and post text |
 | 🏷️ Topics | `/categories/` and `/tags/` |

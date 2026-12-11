@@ -39,7 +39,7 @@ const years = (s: (typeof series)[number]) => {
     <h2 class="section-title">Series</h2>
     <p class="lede">Each series starts with the basics and works up to the internals.</p>
     <div class="grid">
-      {series.map((s) => <SeriesCard series={s} count={s.posts.length} years={years(s)} />)}
+      {series.map((s) => <SeriesCard series={s} count={s.posts.length} years={years(s)} postIds={s.posts.map((p) => p.id)} />)}
     </div>
   </section>
 

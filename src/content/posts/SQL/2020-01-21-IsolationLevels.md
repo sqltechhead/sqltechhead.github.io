@@ -167,6 +167,8 @@ the row that has been modified or deleted by another transaction. Retry the tran
 for the update/delete statement.
 {: .prompt-danger }
 
+<div class="widget" data-widget="isolation" data-scenario="dirty"></div>
+
 ## Isolation Levels
 ### Read Uncommitted
 This isolation level specifies that queries can read uncommitted data from another transaction. This is similar to the with(nolock) query hint. Under this isolation level the database does not issue shared locks, meaning there will be no contention with any other locks, hence being able to read uncommitted data. This is the least restrictive isolation level and subjects queries to:
