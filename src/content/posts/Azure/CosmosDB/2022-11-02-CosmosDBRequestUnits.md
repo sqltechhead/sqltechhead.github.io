@@ -1,5 +1,6 @@
 ---
 title: CosmosDB Request Units
+description: "What request units are, how provisioned, autoscale and serverless models work, and the factors that drive your RU bill."
 date: 2022-11-02 18:00:00 +0000
 layout: post
 math: true

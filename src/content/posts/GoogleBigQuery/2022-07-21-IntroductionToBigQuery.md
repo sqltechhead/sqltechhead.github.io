@@ -1,5 +1,6 @@
 ---
 title: Introduction To BigQuery
+description: "Google's serverless data warehouse from a SQL Server DBA's point of view: the hierarchy, jobs and what makes it fast."
 date: 2022-07-21 19:00:00 +0000
 categories: [Google Cloud, BigQuery]
 ---

@@ -1,5 +1,6 @@
 ---
 title: Storage in Clickhouse
+description: "Parts, granules and primary.idx: how ClickHouse stores data on disk, why small inserts hurt, and how background merges work."
 date: 2025-09-26 13:30:00 +0000
 layout: post
 part: 1

@@ -1,5 +1,6 @@
 ---
 title: Passing Complex Objects To Job Matrix
+description: "Run parallel Azure DevOps jobs with a YAML matrix, pass the matrix in as a parameter for reuse, and control maxParallel."
 date: 2023-05-10 18:00:00 +0000
 layout: post
 categories: [Azure, YamlPipelines]

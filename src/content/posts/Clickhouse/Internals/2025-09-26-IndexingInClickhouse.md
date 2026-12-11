@@ -1,5 +1,6 @@
 ---
 title: Indexing in Clickhouse
+description: "How ClickHouse skips data it doesn't need: MinMax, Set and Bloom filter skipping indexes, and what a block actually is."
 date: 2025-09-26 13:30:00 +0000
 layout: post
 part: 2

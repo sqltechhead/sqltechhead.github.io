@@ -1,5 +1,6 @@
 ---
 title: CosmosDB Partitioning
+description: "Choosing a Cosmos DB partition key with a worked UK address example, comparing read and write workloads and synthetic keys."
 date: 2022-10-22 15:00:00 +0000
 layout: post
 categories: [Microsoft Azure, CosmosDB]

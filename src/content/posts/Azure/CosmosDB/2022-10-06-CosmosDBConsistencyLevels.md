@@ -1,5 +1,6 @@
 ---
 title: CosmosDB Consistency Levels
+description: "Strong, Bounded Staleness, Session, Consistent Prefix and Eventual: what each Cosmos DB consistency level guarantees and what it costs you."
 date: 2022-10-18 13:30:00 +0000
 layout: post
 categories: [Microsoft Azure, CosmosDB]

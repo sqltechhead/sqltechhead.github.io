@@ -26,7 +26,7 @@ const next = parts[i + 1];
 const isSeries = s.slug !== 'more' && parts.length > 1;
 const description = post.data.description ?? `${post.data.title} — part of the ${s.name} series on sqlTechHead.`;
 ---
-<Base title={post.data.title} description={description}>
+<Base title={post.data.title} description={description} image={`/og/${post.id}.png`} type="article">
   <ReadingProgress />
   <Highlighter />
   <Widgets />

@@ -1,5 +1,6 @@
 ---
 title: Introduction To CosmosDB
+description: "What Cosmos DB is, why a managed NoSQL database appeals to DBAs, its multiple APIs, and how partitioning lets it scale out."
 date: 2022-10-06 15:30:00 +0000
 layout: post
 categories: [Microsoft Azure, CosmosDB]

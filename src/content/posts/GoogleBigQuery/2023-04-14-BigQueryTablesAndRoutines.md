@@ -1,5 +1,6 @@
 ---
 title: Big Query Tables and Routines
+description: "Managed and external tables, logical and materialized views, temp tables, CTEs, UDFs and procedures in BigQuery."
 date: 2023-04-14 00:00:00 +0000
 categories: [Google Cloud, BigQuery]
 ---

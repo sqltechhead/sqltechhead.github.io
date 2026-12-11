@@ -1,5 +1,6 @@
 ---
 title: CosmosDB Quota Limits
+description: "How Cosmos DB works out your minimum throughput for dedicated and shared containers, with worked examples and other key limits."
 date: 2022-11-04 18:00:00 +0000
 layout: post
 categories: [Microsoft Azure, CosmosDB]

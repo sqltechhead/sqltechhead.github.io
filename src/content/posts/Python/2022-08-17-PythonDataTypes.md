@@ -1,5 +1,6 @@
 ---
 title: Python Data Types
+description: "Numbers, strings, lists, tuples and dictionaries in Python, with f-strings and the key differences between each."
 date: 2022-08-17 19:00:00 +0000
 categories: [Python]
 ---

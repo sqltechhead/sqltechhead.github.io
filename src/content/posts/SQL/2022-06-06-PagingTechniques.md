@@ -1,5 +1,6 @@
 ---
 title: SQL Paging Techniques
+description: "OFFSET/FETCH, left join and row number paging compared with real execution plans, and why lock escalation makes batching matter."
 date: 2022-06-06 07:30:00 +0000
 layout: post
 categories: [SQL, TSQL]

@@ -1,5 +1,6 @@
 ---
 title: Big Query Partitioned Tables
+description: "Partitioning BigQuery tables by time, ingestion time or integer range, the special partitions, and the limits to know about."
 date: 2022-07-28 19:00:00 +0000
 categories: [Google Cloud,BigQuery]
 ---

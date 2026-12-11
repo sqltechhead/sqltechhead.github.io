@@ -1,5 +1,6 @@
 ---
 title: SQL Server Nested Loop Join
+description: "How SQL Server nested loop joins work, and why an index seek on the inner table makes all the difference to rows read."
 date: 2023-04-13 07:33:00 +0000
 layout: post
 categories: [SQL, SQLPerformance]

@@ -1,5 +1,6 @@
 ---
 title: Deploy a mongodb replica set
+description: "Build a three-node MongoDB replica set on Azure VMs step by step: networking, DNS, keyfile auth, initiation and admin queries."
 date: 2024-03-01 00:00:00 +0000
 categories: [MongoDB, Replication]
 ---

@@ -1,5 +1,6 @@
 ---
 title: CosmosDB Hierarchy
+description: "Accounts, databases, containers and items: how Cosmos DB is organised, plus dedicated vs shared throughput and system properties."
 date: 2022-10-22 19:00:00 +0000
 layout: post
 math: true

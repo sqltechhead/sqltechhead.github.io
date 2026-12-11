@@ -1,5 +1,6 @@
 ---
 title: Python Getting Started
+description: "Install Python on Windows and on Linux (via WSL Ubuntu) and check your version, ready to start writing code."
 date: 2022-08-15 19:00:00 +0000
 layout: post
 math: true

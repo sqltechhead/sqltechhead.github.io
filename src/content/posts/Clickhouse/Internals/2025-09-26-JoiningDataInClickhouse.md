@@ -1,5 +1,6 @@
 ---
 title: Joining data in Clickhouse
+description: "ClickHouse's join algorithms, from hash and grace hash to full sorting merge and direct joins, and how to pick or force one."
 date: 2025-09-26 13:30:00 +0000
 layout: post
 part: 5

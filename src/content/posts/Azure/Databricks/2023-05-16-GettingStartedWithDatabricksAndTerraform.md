@@ -1,5 +1,6 @@
 ---
 title: Getting started with databricks and Terraform
+description: "Set up Terraform with an Azure state backend, connect it to a Databricks workspace and deploy your first object as code."
 date: 2023-05-16 19:00:00 +0000
 layout: post
 categories: [Azure, Databricks]

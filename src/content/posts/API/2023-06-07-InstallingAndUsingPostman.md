@@ -1,5 +1,6 @@
 ---
 title: Installing and using Postman
+description: "Install Postman and make your first API calls, from a simple GET to filtering results with query parameters, no code needed."
 date: 2023-06-07 19:00:00 +0000
 layout: post
 categories: [API]

@@ -1,5 +1,6 @@
 ---
 title: CosmosDB Schema Design
+description: "Normalised vs denormalised documents in Cosmos DB, when to embed and when to split, and the read/write trade-offs behind each."
 date: 2022-10-21 18:00:00 +0000
 layout: post
 categories: [Microsoft Azure, CosmosDB]
