@@ -7,25 +7,25 @@ categories: [Microsoft Azure, CosmosDB]
 ---
 ## Introduction
 
-As with any database system, there must be some kind of hierarchy behind it that allows grouping of resources together and allow for a smooth flow from the top to the bottom. Cosmos is no different its main hierarchy is:
+As with any database system, there must be some kind of hierarchy behind it that allows grouping of resources together and allows for a smooth flow from the top to the bottom. Cosmos is no different. Its main hierarchy is:
 
 - Database Account
 - Database
 - Container
 
-Below is a great image from the MS documentation to show this model
+Below is a great image from the MS documentation to show this model.
 
 ![CosmosHierarchy](/assets/images/CosmosHierarchy.png){: .dark .w-75 .normal }
 
-A Database Account is the account you first create in azure when you create a cosmos instance.
+A Database Account is the account you first create in Azure when you create a Cosmos instance.
 
 ![CosmosHierarchy](/assets/images/CosmosHierarchy1.png){: .dark .w-75 .normal }
 
-Then within a Database Account you can have multiple databases a database much like any other database language allows you to separate out functionality into its own repositories of sorts.
+Then within a Database Account you can have multiple databases. A database, much like in any other database technology, allows you to separate out functionality into its own repositories of sorts.
 
 ![CosmosHierarchy](/assets/images/CosmosHierarchy2.png){: .dark .w-75 .normal }
 
-Then within Databases you can have multiple containers. Now think of containers as a namespace within your database, that allows you to further chunk up items.
+Then within Databases you can have multiple containers. Think of containers as a namespace within your database that allows you to further chunk up items.
 
 ![CosmosHierarchy](/assets/images/CosmosHierarchy3.png){: .dark .w-75 .normal }
 
@@ -36,15 +36,15 @@ If you look at our first visual on this page you can see that containers have ma
 ## Containers
 <mark>Containers are where you set the majority of your control rules and where you control throughput.</mark> When you create a container you can set it up with either Dedicated Throughput or Shared Throughput.
 
-Dedicated Throughput allows you to provision your container with a specific amount of RU/s, essentially allowing you to fine tune your load at a container level. At that level you can also enable standard or autoscale, allowing you to further configure whether or not the throughput should autoscale if it is reached.
+Dedicated Throughput allows you to provision your container with a specific amount of RU/s, essentially allowing you to fine-tune your load at a container level. At that level you can also enable standard or autoscale, allowing you to further configure whether or not the throughput should autoscale if it is reached.
 
-Shared Throughput is set at a database level. You set the throughput/RU setting that you would like that database to have, then dependant on the amount of containers you have underneath, the container value is a division of the database limit. For example:
+Shared Throughput is set at a database level. You set the throughput/RU setting that you would like that database to have, then, depending on the number of containers you have underneath, the container value is a division of the database limit. For example:
 
 - Database Throughput – 1000RU/s
-- Container Throughput – 4 Containers under the database @250RU/s reach
+- Container Throughput – 4 Containers under the database @250RU/s each
 
 ## System Defined Properties
-Both containers and items have system defined properties, these can be likened to SQL properties you’ll find in its base tables. These are used for identification in parts but also allows for viewing key settings set at a container or item level. The below visuals are taken from the MS documentation and list the available properties.
+Both containers and items have system-defined properties. These can be likened to SQL properties you’ll find in its base tables. These are used for identification in part, but also allow for viewing key settings set at a container or item level. The below visuals are taken from the MS documentation and list the available properties.
 
 ## Container Properties
 

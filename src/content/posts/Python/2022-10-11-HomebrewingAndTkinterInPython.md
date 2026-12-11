@@ -4,25 +4,25 @@ date: 2022-10-11 19:00:00 +0000
 categories: [Python]
 ---
 ## Introduction
-This will be the first in a series of posts, in this series of posts we will be learning how to create a Home Brewing dashboard using Pythons most popular GUI functionality called Tkinter.
+This will be the first in a series of posts, in which we will be learning how to create a home brewing dashboard using Python's most popular GUI toolkit, Tkinter.
 
-One of my favourite hobbies is brewing beer, now to date i’ve only made 2 palatable batches but the process is really enjoyable! I decided i needed to level up my setup to try and improve my organization and my recipe logging. I used this as a chance to kill 2 birds with 1 stone:
+One of my favourite hobbies is brewing beer. To date I’ve only made 2 palatable batches, but the process is really enjoyable! I decided I needed to level up my setup to try and improve my organization and my recipe logging. I used this as a chance to kill 2 birds with 1 stone:
 
-- Level up my brewing skills as i strive to become a master brewer one day….
-- Learn python along the way.
+- Level up my brewing skills as I strive to become a master brewer one day….
+- Learn Python along the way.
 
 For a quick bit of context before moving on, to brew beer you need 4 main ingredients:
 
 - Malts – This is used for the sugar
 - Hops – This is used for taste
 - Yeast – This is used to convert the malts/sugars into alcohol
-- Additives – These are used mostly to change flavour of the water dependent on your mineral constitution in your area
+- Additives – These are used mostly to change the flavour of the water, depending on the mineral content of the water in your area
 
 ![BrewingTkinter](/assets/images/BrewingTkinter.png){: .dark .w-75 .normal }
 
 ## Getting Started
-Now lets get into tkinter, first thing we want to test is can we create a really bob basic GUI that can handle a recipe list of sorts for our main ingredients we need.
-To start with lets import tkinter into our window and just create our window. Copy the below into you python ide of choice. I recommend pyCharm.
+Now let's get into Tkinter. The first thing we want to test is whether we can create a really basic GUI that can handle a recipe list of sorts for the main ingredients we need.
+To start with, let's import Tkinter and just create our window. Copy the below into your Python IDE of choice. I recommend PyCharm.
 
 ```python
 from tkinter import *
@@ -42,13 +42,13 @@ In this code we:
 - Import Tkinter into our session
 - Create the root window
 - Set the root window size
-- Run main loop, this tells python to create the window and keep it open continuously
+- Run the main loop, which tells Python to create the window and keep it open continuously
 
-The result is a blank window appears
+The result is that a blank window appears.
 
 ![BrewingTkinter](/assets/images/BrewingTkinter1.png){: .dark .w-75 .normal }
 
-Next lets add some personalisation. We want our application window to have a name and there to be a title with our brewery name on. <mark>Ensure root.mainloop() is always the last line</mark> paste the below above.
+Next, let's add some personalisation. We want our application window to have a name and there to be a title with our brewery name on. <mark>Ensure root.mainloop() is always the last line</mark>, and paste the below above it.
 
 ```python
 # Sets a title for the window
@@ -59,7 +59,7 @@ root.title("sqlTechHead Brewery")
 Label(root, text="sqlTechHead Brewery", font=("arial italic", 18)).place(x=20, y=10)
 ```
 
-We use the title property to set the title of the window. Then we use the Label function to show text. For any GUI function we will have to place it on the screen, .place allows us to place it in a specific by using an x and y axis.
+We use the title property to set the title of the window. Then we use the Label function to show text. For any GUI element we will have to place it on the screen; .place allows us to put it in a specific position by using an x and y axis.
 
 ![BrewingTkinter](/assets/images/BrewingTkinter3.png){: .dark .w-75 .normal }
 
@@ -86,13 +86,13 @@ malt4 = Entry(root, width=30)
 malt4.place(x=40, y=210)
 ```
 
-Alot is going on on this bit of code, we create another label to work as a subtitle, again using the x and y axis to position.
+A lot is going on in this bit of code. We create another label to work as a subtitle, again using the x and y axis to position.
 
-We then add 4 different sections and create an Entry box, now we have to assign the entry box to a variable, as at some point when we come to enter this data somewhere we will need to decipher the data from the entry box
+We then add 4 different sections and create an Entry box. We have to assign the entry box to a variable, as at some point, when we come to enter this data somewhere, we will need to read the data from the entry box.
 
 ![BrewingTkinter](/assets/images/BrewingTkinter4.png){: .dark .w-75 .normal }
 
-Next we want to add the remainder entry boxes for our other ingredients. Enter the below block below the last section. This will create 3 new columns of entry boxes exactly as we did in the step before.
+Next we want to add the remaining entry boxes for our other ingredients. Enter the below block below the last section. This will create 3 new columns of entry boxes exactly as we did in the step before.
 
 ```python
 # Hops Subtitle
@@ -143,19 +143,19 @@ yeast1.place(x=820, y=90)
 
 ![BrewingTkinter](/assets/images/BrewingTkinter5.png){: .dark .w-75 .normal }
 
-Last step is to create a button which eventually can be used to enter this data somewhere. Enter the below after the last section.
+The last step is to create a button which can eventually be used to enter this data somewhere. Enter the below after the last section.
 
 ```python
 enter_recipe = Button(root, text="Enter Recipe")
 enter_recipe.place(x=40, y=260)
 ```
-Now we have the button, we assign a variable to this as well, as at some point we will want to have actions assigned and having a variable name makes it handy for more complications implementations.
+Now we have the button, we assign a variable to this as well, as at some point we will want to have actions assigned and having a variable name makes it handy for more complicated implementations.
 
-Our final GUI will look like the below. Super basic, but really shows the use of some of the functions and shows you how you might start to create more complicated GUIs
+Our final GUI will look like the below. Super basic, but it really shows the use of some of the functions and how you might start to create more complicated GUIs.
 
 ![BrewingTkinter](/assets/images/BrewingTkinter6.png){: .dark .w-75 .normal }
 
-Full code can also be found below
+The full code can also be found below:
 
 ```python
 from tkinter import *

@@ -22,57 +22,57 @@ ClickHouse supports multiple join algorithms, each optimized for different use c
 
 ## Join Algorithms Overview
 
-### 1. **Hash Join**
+### 1. **Hash Join**
 
-*   The **default** and most commonly used join type.
-*   The **right-hand table** is fully loaded into memory and hashed.
-*   The **left-hand table** is scanned and matched against the hash.
-*   **Best used when** the right-hand table is small enough to fit in memory.
-🧠 _Tip: <mark>Always place the smaller table on the right side of the join.</mark>_
+*   The **default** and most commonly used join type.
+*   The **right-hand table** is fully loaded into memory and hashed.
+*   The **left-hand table** is scanned and matched against the hash.
+*   **Best used when** the right-hand table is small enough to fit in memory.
+🧠 _Tip: <mark>Always place the smaller table on the right side of the join.</mark>_
 
 * * *
 
-### 2. **Parallel Hash Join**
+### 2. **Parallel Hash Join**
 
-*   Functions like a standard hash join but uses **parallel processing** to improve performance.
+*   Functions like a standard hash join but uses **parallel processing** to improve performance.
 *   Can significantly reduce join time on large datasets with sufficient compute resources.
 
 * * *
 
-### 3. **Grace Hash Join**
+### 3. **Grace Hash Join**
 
-*   Designed for **low-memory environments**.
+*   Designed for **low-memory environments**.
 *   Splits data into partitions and performs the join in stages.
-*   **Slower** than hash joins but more memory-efficient.
+*   **Slower** than hash joins but more memory-efficient.
 
 * * *
 
-### 4. **Partial Merge Join**
+### 4. **Partial Merge Join**
 
-*   The **most memory-efficient** but also the **slowest** join type.
+*   The **most memory-efficient** but also the **slowest** join type.
 *   Performs a merge join on partially sorted data.
 *   Useful as a fallback when memory is extremely limited.
 
 * * *
 
-### 5. **Full Sorting Merge Join**
+### 5. **Full Sorting Merge Join**
 
-*   Requires **both tables to be sorted** on the join key.
-*   Offers **fast performance** when this condition is met.
+*   Requires **both tables to be sorted** on the join key.
+*   Offers **fast performance** when this condition is met.
 *   Ideal for joining large, pre-sorted datasets.
 
 * * *
 
-### 6. **Direct Join**
+### 6. **Direct Join**
 
-*   Used when the right-hand table is **fully loaded into memory**, such as a **dictionary**.
-*   Enables **fast lookups** and is ideal for joining against small, static reference tables.
+*   Used when the right-hand table is **fully loaded into memory**, such as a **dictionary**.
+*   Enables **fast lookups** and is ideal for joining against small, static reference tables.
 
 * * *
 
 ## Example: Forcing a Join Algorithm
 
-You can explicitly specify the join algorithm using the `SETTINGS` clause:
+You can explicitly specify the join algorithm using the `SETTINGS` clause:
 
 ```sql
 SELECT *
@@ -93,7 +93,7 @@ Available options include:
 
 ## Best Practices
 
-*   Always **benchmark** different join strategies when working with large datasets.
-*   Use **`EXPLAIN`** to inspect the query plan and verify which join algorithm is being used.
-*   Consider **pre-sorting** tables or using **projections** to optimize merge joins.
-*   For small reference data, consider using **dictionaries** for direct joins.
+*   Always **benchmark** different join strategies when working with large datasets.
+*   Use **`EXPLAIN`** to inspect the query plan and verify which join algorithm is being used.
+*   Consider **pre-sorting** tables or using **projections** to optimize merge joins.
+*   For small reference data, consider using **dictionaries** for direct joins.
