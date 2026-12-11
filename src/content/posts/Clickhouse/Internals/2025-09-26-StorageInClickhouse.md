@@ -19,7 +19,7 @@ In ClickHouse, a **Part** (short for partition) is a unit of table data stored
 
 *   When querying a table using a filter on the primary key, ClickHouse uses `Primary.idx` to identify which parts or granules contain relevant data.
 *   If filtering by the primary key isn't possible and no other indexes exist, ClickHouse must scan the entire table.
-*   A **granule** is the smallest unit of data that can be read. Since each granule contains up to 8192 rows, reading even a single row requires reading the entire granule.
+*   A **granule** is the smallest unit of data that can be read. Since each granule contains up to 8192 rows, <mark>reading even a single row requires reading the entire granule</mark>.
 
 * * *
 
@@ -33,7 +33,7 @@ When ingesting data in real time, ClickHouse continuously creates new parts. The
 ## Notes:
 
 *   The default table engine in ClickHouse is the **MergeTree** engine, named after this merging strategy.
-*   Ingesting data in very small batches is inefficient, as these small parts will need to be merged later. To improve performance, consider using the **async insert** feature for small inserts. This buffers data in memory and flushes it to disk when:
+*   <mark>Ingesting data in very small batches is inefficient</mark>, as these small parts will need to be merged later. To improve performance, consider using the **async insert** feature for small inserts. This buffers data in memory and flushes it to disk when:
     *   The buffer reaches a configured size (`async_insert_max_data_size`)
     *   A configured time interval has passed (`async_insert_busy_timeout_ms`)
 *   ClickHouse attempts to merge **contiguous** datasets. However, documentation is vague on what qualifies as "contiguous." Understanding this behavior is important, as it may influence how you design your primary key.

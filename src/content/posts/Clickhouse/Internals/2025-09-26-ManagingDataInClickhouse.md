@@ -51,7 +51,7 @@ This helps identify which columns benefit most from compression and where furthe
 
 ## TTL (Time-To-Live)
 
-TTL rules in ClickHouse allow you to **automatically expire, move, or aggregate data** based on time conditions. TTL can be applied at the **table**, **partition**, or **column** level.
+<mark>TTL rules in ClickHouse allow you to **automatically expire, move, or aggregate data** based on time conditions.</mark> TTL can be applied at the **table**, **partition**, or **column** level.
 
 ### Table-Level TTL Example
 

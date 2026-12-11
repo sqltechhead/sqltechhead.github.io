@@ -79,7 +79,7 @@ provider "databricks" {
 - In the above code we: 
    - Define required providers which in our case is Databricks and AzureRM. 
    - We then define a backend which will tell Terraform where to store its state file
-   - We then define the databricks provider config, which is how terraform will connect to databricks. As a note in a production environment you would not be using a token to do this. You would most likely be using a service principal. But for demo purposes this is fine.
+   - We then define the databricks provider config, which is how terraform will connect to databricks. As a note <mark>in a production environment you would not be using a token to do this</mark>. You would most likely be using a service principal. But for demo purposes this is fine.
 
 - Next we need to fill in the variables that are empty
    - access_key - Grab an access key from your Storage Account. In the storage account menu go to Security + Networking > Access Keys and grab one of the access keys provided. 

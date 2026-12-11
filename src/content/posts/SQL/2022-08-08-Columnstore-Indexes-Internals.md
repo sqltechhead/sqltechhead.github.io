@@ -18,7 +18,7 @@ When talking about Column Based storage
   + If the number of rows remaining are above roughly 100,000 then it is stored in another RowGroup.
   + If the number is less than 100,000 then it is stored in something called the Delta Store as a Delta Group this delta group will be a B-Tree as you see in normal indexes, it does not contain enough rows to performantly transform into a row group and store in the columnstore.
 
-After row groups are built SQL Server then will combine all its column data on a per row group basis and compresses these groups. The rows within a Row Group can be re-arranged if this helps to get a better compression. Column data within a row group is called a Segment. SQL will load an entire segment into memory when that data is needed, SQL also stores segment metadata with minimum and maximum values etc.
+After row groups are built SQL Server then will combine all its column data on a per row group basis and compresses these groups. The rows within a Row Group can be re-arranged if this helps to get a better compression. Column data within a row group is called a Segment. <mark>SQL will load an entire segment into memory when that data is needed</mark>, SQL also stores segment metadata with minimum and maximum values etc.
 
 ### Quick Recap
 

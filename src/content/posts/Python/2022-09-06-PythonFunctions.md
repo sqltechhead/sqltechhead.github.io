@@ -4,7 +4,7 @@ date: 2022-09-06 19:00:00 +0000
 categories: [Python]
 ---
 ## Introduction
-You may be familiar with functions if you have come from other programming languages. Functions are logical groupings of code blocks that carries out certain tasks. Functions can be used to improve code reuse as well as to improve readability in scripts.
+You may be familiar with functions if you have come from other programming languages. Functions are logical groupings of code blocks that carries out certain tasks. <mark>Functions can be used to improve code reuse as well as to improve readability in scripts.</mark>
 
 Functions can accept parameters to allow the coder to really define the input and output they want or expect from their script.
 

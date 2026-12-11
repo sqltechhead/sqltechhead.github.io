@@ -23,7 +23,7 @@ Knowing your quota limits are very important when it comes to capacity planning,
 ### Minimum Throughput Limits
 Azure sets a minimum throughput you must provision of 400RU/s as a first step when creating a container. This is to ensure that there is enough provisioned. This is a huge estimation though and it is highly likely you will exceed this if you have a high throughput system. Azure just needs to set the minimum limit somewhere.
 
-As your container size grows, so does the minimum RU limit. This shouldn’t be an issue for you as long as you are monitoring your size and load.
+<mark>As your container size grows, so does the minimum RU limit.</mark> This shouldn’t be an issue for you as long as you are monitoring your size and load.
 
 #### Dedicated Throughput
 The minimum throughout is worked out by taking the maximum value of below:

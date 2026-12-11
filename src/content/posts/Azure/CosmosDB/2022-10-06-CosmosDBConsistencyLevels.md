@@ -19,7 +19,7 @@ The consistency models available are:
 ![ConsistencyLevels](/assets/images/ConsistencyLevels.png){: .dark .w-75 .normal }
 
 ## Strong
-Strong consistency is the highest consistency level in Cosmos providing the lowest risk of data loss. With strong consistency Cosmos agrees that when a write occurs it will replicate that write against every region associated with your database.
+<mark>Strong consistency is the highest consistency level in Cosmos providing the lowest risk of data loss.</mark> With strong consistency Cosmos agrees that when a write occurs it will replicate that write against every region associated with your database.
 
 This means that if a node was to be destroyed or have a catastrophic failure then we can be sure that no data has been lost as it is present on every other node. This does mean however, that writes can take a little longer, as for 1 write to be complete it needs to write to multiple regions and then circle back to confirm the write is successful. If regions are very far away from each other the latency can increase further. Its a big trade off, some applications need this latency and understand the lower throughput and higher latency.
 
@@ -37,7 +37,7 @@ Session consistency model is a little different, instead of being data centric i
 Consistent Prefix will guarantee that you will always see the order of writes. So, every region will need to have their writes written in the same order to ensure logical consistency. This is needed for a lot of applications such as messaging where you need to see the order of each message
 
 ## Eventual
-Eventual Consistency is the lowest form of consistency but also provides the highest throughput. There are essentially no rules, writes will be written when they can with no order guarantees a lot of time, this consistency model is chosen when the application needs really high throughput and is willing to trade off everything else.
+<mark>Eventual Consistency is the lowest form of consistency but also provides the highest throughput.</mark> There are essentially no rules, writes will be written when they can with no order guarantees a lot of time, this consistency model is chosen when the application needs really high throughput and is willing to trade off everything else.
 
 MS Explain all consistency models in the below link through the examples of musical notes. Its a really good page to keep handy and refer back to if you need it.
 

@@ -12,7 +12,7 @@ Python is a very powerful language, as well as it that is a very interesting one
 You can use python on both windows and linux, this getting started page will outline how to install and do that on both. It will even show you how you can install a linux instance on your windows laptop so you can test with both!.
 
 ## Windows
-- First step is to head over to the python downloads page and install a version of python. Starting out it is always better to install the latest version. At writing this it is 3.10.6
+- First step is to head over to the python downloads page and install a version of python. <mark>Starting out it is always better to install the latest version.</mark> At writing this it is 3.10.6
 
 <https://www.python.org/downloads/>
 

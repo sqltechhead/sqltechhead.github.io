@@ -26,7 +26,7 @@ Azure Cosmos DB is a fully managed NoSQL database for modern app development.
 
 CosmosDB scales horizontally which gives it the speed when querying data, what that means is Cosmos scales by increasing the worker nodes for the databases, increasing processing power and increasing performance along with it.
 
-To carry out this horizontal scaling CosmosDB uses partitioning, you create a partition key, and dependent on that key Cosmos will scale the data out across its worker nodes. When you get your partitioning key right, this allows for huge performance benefits as the data is split out across the nodes and allows point reads when predicating by partition key.
+To carry out this horizontal scaling CosmosDB uses partitioning, you create a partition key, and dependent on that key Cosmos will scale the data out across its worker nodes. <mark>When you get your partitioning key right, this allows for huge performance benefits</mark> as the data is split out across the nodes and allows point reads when predicating by partition key.
 
 Microsoft have an amazing youtube series on Azure CosmosDB Essentials, i would highly recommend taking a watch and skilling up.
 

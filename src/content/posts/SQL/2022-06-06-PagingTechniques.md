@@ -103,7 +103,7 @@ It has looked through 5000 rows, so it has looked through the first 5000 rows in
 
 ![Query Plan Properties](/assets/images/Paging3.png){: .dark .w-75 .normal }
 
-I stopped the query after the 132nd iteration. As you can see it has read 132000 rows to bring back 1000. As you can probably tell, when it comes to offset fetch when working with a dataset, you will end up reading the entire dataset, which as you imagine with one as large as 10 million for example, would be horribly expensive.
+I stopped the query after the 132nd iteration. As you can see it has read 132000 rows to bring back 1000. As you can probably tell, <mark>when it comes to offset fetch when working with a dataset, you will end up reading the entire dataset</mark>, which as you imagine with one as large as 10 million for example, would be horribly expensive.
 
 ## Left Join Technique
 The left join technique is used with data modifications. So updates and deletes. The main high level aim is to delete in batches and the left join to reduce your dataset for you, to remove the need for complex looping scripts. Your data from your first test should be unaffected, so you can use the same setup data. Run the below query against the same database with execution plan on.
@@ -235,4 +235,4 @@ We still have the same data access pattern. If we look at the number of rows rea
 
 This is much more performant than the other 2 techniques, each iteration we are reading the same number of rows each time, this is because using the rownumber allows us to seek to the data we need, rather than carrying out wasteful reads.
 
-This isn’t to say that for your loops you will get the same reads compared to your batch size. Dependent on the table layout and size of fields you may get more reads. However the takeaway is that with this technique it allows for seeking and will give you a similar number of reads each time, which considerably improves performance.
+This isn’t to say that for your loops you will get the same reads compared to your batch size. Dependent on the table layout and size of fields you may get more reads. However the takeaway is that with this technique <mark>it allows for seeking and will give you a similar number of reads each time</mark>, which considerably improves performance.

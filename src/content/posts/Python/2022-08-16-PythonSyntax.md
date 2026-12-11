@@ -32,7 +32,7 @@ myTestVariable = "Test"
 print(myTestVariable)
 ```
 
-Super easy and very similar to alot of other languages. Remember that variables are case sensitive so get your casing right.
+Super easy and very similar to alot of other languages. <mark>Remember that variables are case sensitive so get your casing right.</mark>
 
 ## Adding a comment
 

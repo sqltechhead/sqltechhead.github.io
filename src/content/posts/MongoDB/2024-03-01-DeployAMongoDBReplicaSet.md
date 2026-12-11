@@ -85,7 +85,7 @@ sudo systemctl status mongod
 
 ### Configure Security
 
-Using keyfile as an authentication adds an extra layer of security. It must be specified on each replica set member. If it is then the node can join the replica set, if it is not using the same keyfile then it will be blocked from joining
+Using keyfile as an authentication adds an extra layer of security. It must be specified on each replica set member. If it is then the node can join the replica set, <mark>if it is not using the same keyfile then it will be blocked from joining</mark>
 
 * Create keyfile for use with the nodes
 

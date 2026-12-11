@@ -40,7 +40,7 @@ FROM dbo.DirtyReads
 COMMIT TRANSACTION
 ```
 
-As you can see Session 1 has begun a transaction and inserted into a table, but it has not committed the transaction. If Session 2 is able to read to read ID 1 from the table then it is carrying out a dirty read. Dirty reads arent ideal, because session 1 could always error and rollback, which means session 2 has brought back non existent data
+As you can see Session 1 has begun a transaction and inserted into a table, but it has not committed the transaction. If Session 2 is able to read to read ID 1 from the table then it is carrying out a dirty read. Dirty reads arent ideal, because <mark>session 1 could always error and rollback, which means session 2 has brought back non existent data</mark>
 
 ### Phantom Reads
 A phantom read is a read which is carried out and get x results, then queried again in the same transaction and get y results. To demonstrate:

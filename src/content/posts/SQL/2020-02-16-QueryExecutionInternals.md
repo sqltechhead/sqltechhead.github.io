@@ -94,7 +94,7 @@ Now that the plan has been created, the Query Execution Engine will follow the s
 ## The Plan Cache and Plan Reuse
 All the above processes come with their overhead, most noticeably their CPU cost. For complicated queries that have large plans will have more CPU cost than simple queries, they will also take a longer time to compile.
 
-To reduce the constant cost of these compiles, SQL server will hold plans in an area of the server memory called the plan cache. SQL will then try and reuse these plans wherever possible. Being able to reuse plans means that you skip the majority of the query compilation phase and just push the plan straight to the execution engine. There are a few reasons why query plans might be removed from the cache.
+To reduce the constant cost of these compiles, SQL server will hold plans in an area of the server memory called the plan cache. SQL will then try and reuse these plans wherever possible. <mark>Being able to reuse plans means that you skip the majority of the query compilation phase</mark> and just push the plan straight to the execution engine. There are a few reasons why query plans might be removed from the cache.
 
 - Plan Aging
 - Forced out due to memory pressure
@@ -184,7 +184,7 @@ CROSS APPLY SYS.DM_EXEC_SQL_TEXT(PLAN_HANDLE) T
 WHERE t.text like '%PlanCacheBloat%'
 ```
 
-Now if you run the below query. This will show how the user of paramaterization can cause those 100 plans to be cached into 1 plan and reused. This not only reduces space used in the plan cache, it also reduces the number of compilations SQL has to do.
+Now if you run the below query. This will show how the user of paramaterization can cause those 100 plans to be cached into 1 plan and reused. <mark>This not only reduces space used in the plan cache, it also reduces the number of compilations SQL has to do.</mark>
 
 ![QueryInternals](/assets/images/QueryExecutionInternals2.png){: .dark .w-75 .normal }
 

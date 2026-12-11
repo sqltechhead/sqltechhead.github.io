@@ -14,7 +14,7 @@ categories: [Clickhouse, Internals]
 ## What Are Projections?
 
 *   A **projection** is a physical subset of a table’s data, stored with a different **sort order**, **column selection**, or **aggregation**.
-*   Unlike materialized views, projections are stored **within the same part** as the source table. This means they share the same storage lifecycle and are tightly coupled with the base table’s data.
+*   <mark>Unlike materialized views, projections are stored **within the same part** as the source table.</mark> This means they share the same storage lifecycle and are tightly coupled with the base table’s data.
 *   Projections are defined as part of the table schema and are automatically maintained by ClickHouse.
 
 * * *

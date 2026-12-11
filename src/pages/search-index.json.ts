@@ -12,6 +12,7 @@ export async function GET() {
     topics: p.data.categories.concat(p.data.tags).join(' '),
     text: (p.body ?? '')
       .replace(/```[\s\S]*?```/g, ' ')
+      .replace(/<\/?[a-z][^>]*>/gi, ' ')
       .replace(/[#>*_`\[\]()!|-]/g, ' ')
       .replace(/\s+/g, ' ')
       .slice(0, 3000),

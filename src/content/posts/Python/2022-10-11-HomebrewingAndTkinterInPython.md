@@ -48,7 +48,7 @@ The result is a blank window appears
 
 ![BrewingTkinter](/assets/images/BrewingTkinter1.png){: .dark .w-75 .normal }
 
-Next lets add some personalisation. We want our application window to have a name and there to be a title with our brewery name on. Ensure root.mainloop() is always the last line paste the below above.
+Next lets add some personalisation. We want our application window to have a name and there to be a title with our brewery name on. <mark>Ensure root.mainloop() is always the last line</mark> paste the below above.
 
 ```python
 # Sets a title for the window

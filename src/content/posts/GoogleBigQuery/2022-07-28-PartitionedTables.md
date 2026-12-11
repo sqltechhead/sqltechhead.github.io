@@ -20,7 +20,7 @@ When partitioned by time this can be done using 3 column types:
 
 When data is written to your table, based on the date/time column data will be inserted into the correct partition based on your partition key column.
 
-This will make your queries more performant if you are predicating by date. For example you have a 100 million row table and have partitioned by month. You want to bring back all the data where the month is 2022-07. Because you have partitioned on month, it means BigQuery can look straight at that partition, and that partition has 1 million rows, so now you only have to access 1 million rows rather than 100 million. This not only improves performance but will make for much less expensive queries and help your wallet too!
+<mark>This will make your queries more performant if you are predicating by date.</mark> For example you have a 100 million row table and have partitioned by month. You want to bring back all the data where the month is 2022-07. Because you have partitioned on month, it means BigQuery can look straight at that partition, and that partition has 1 million rows, so now you only have to access 1 million rows rather than 100 million. This not only improves performance but will make for much less expensive queries and help your wallet too!
 
 Its also good to note that when you partition by time there are 2 extra partitions created.
 
