@@ -26,10 +26,9 @@ Lock escalation happens when certain criteria are met internally within SQL. Its
 
 So using this magic number you should always have in mind that you should not update/delete more than 4000 rows at a time, when you have to then you should implement paging to do it in chunks of 4000 at a time.
 
-<div class="widget" data-widget="locks" data-threshold="4000"></div>
-
-
 There are a few different ways to page through data in SQL, some are better than others. We will walk through them here.
+
+<div class="widget" data-widget="locks" data-threshold="4000"></div>
 
 ## Setup
 ```sql
