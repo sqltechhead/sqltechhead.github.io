@@ -54,9 +54,11 @@ const jobs: { role: string; company: string; start: string; end: string | null }
   { role: 'SQL Database Administrator', company: 'dotdigital', start: '2018-09', end: '2022-07' },
   { role: 'Junior SQL Database Administrator', company: 'Wonga', start: '2017-08', end: '2018-09' },
   { role: 'Junior SQL Database Administrator', company: 'Capita', start: '2016-01', end: '2017-08' },
+  { role: 'SQL System Support Officer', company: 'Capita', start: '2015-07', end: '2016-01' },
+  { role: 'SQL IT Application Support Technician', company: 'DFC Global Corp', start: '2013-06', end: '2015-07' },
 ];
 
-const companyColor: Record<string, string> = { dotdigital: '#FFC857', Wonga: '#C9AEFF', Capita: '#FF8A7A' };
+const companyColor: Record<string, string> = { dotdigital: '#FFC857', Wonga: '#C9AEFF', Capita: '#FF8A7A', 'DFC Global Corp': '#8DB8FF' };
 
 const now = new Date();
 const toDate = (ym: string | null) => (ym ? new Date(`${ym}-01T00:00:00Z`) : now);
@@ -70,7 +72,8 @@ const fmt = (ym: string | null) => (ym ? toDate(ym).toLocaleDateString('en-GB', 
 const timeline = jobs.map((j, i) => {
   const next = jobs[i + 1];
   const promoted = next && next.company === j.company;
-  return { ...j, length: span(months(toDate(j.start), toDate(j.end))), from: fmt(j.start), to: fmt(j.end), promoted };
+  // Count both the first and last month, the way LinkedIn does (Jul 2015 – Jan 2016 = 7 mos)
+  return { ...j, length: span(months(toDate(j.start), toDate(j.end)) + 1), from: fmt(j.start), to: fmt(j.end), promoted };
 });
 
 const first = toDate(jobs.at(-1)!.start);
@@ -83,7 +86,7 @@ const promotions = timeline.filter((t) => t.promoted).length;
     <img src="/assets/images/Dan.jpeg" alt="Daniel Connolly" width="220" height="220" />
     <div class="prose">
       <p>I'm a Senior Data Engineer at dotdigital, where I build and run data pipelines on Azure. Day to day that means Databricks (Lakeflow declarative pipelines and Unity Catalog), ClickHouse Cloud, Event Hubs and Terraform, all deployed through Azure DevOps.</p>
-      <p>Before moving into data engineering I spent ten years as a SQL Server DBA, at Capita, Wonga and then dotdigital. That background still shapes how I work: I like to understand what a database is actually doing under the hood, and that's what this blog is about. Each series starts with the basics and works through to the internals, with examples you can run yourself.</p>
+      <p>I started out in 2013 supporting SQL applications at DFC Global Corp and then Capita, before spending ten years as a SQL Server DBA at Capita, Wonga and dotdigital. That background still shapes how I work: I like to understand what a database is actually doing under the hood, and that's what this blog is about. Each series starts with the basics and works through to the internals, with examples you can run yourself.</p>
       <p>Find me on <a href={SITE.github}>GitHub</a> or email <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.</p>
     </div>
   </div>
