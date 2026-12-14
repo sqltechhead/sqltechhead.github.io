@@ -2,7 +2,7 @@
 // A /now page (nownownow.com) plus what I use. Update `updated` whenever you edit it.
 import Page from '../layouts/Page.astro';
 
-const updated = '2026-12-11';
+const updated = '2026-12-14';
 const nice = new Date(`${updated}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 
 const now = [
@@ -22,6 +22,7 @@ const now = [
       'A home data platform (in progress): energy, weather and tides, built with DuckDB, dbt and GitHub Actions',
       'An AI learning roadmap, one hands-on project per concept, written up here as I go',
       'Mission Control, a Raspberry Pi desk gadget',
+      'A handheld Pokédex (in progress): 3D-printed, on a Raspberry Pi Pico 2 with a 3.5" screen, all 1,025 Pokémon with their cries, fully offline',
       'This blog, which has had a lot of love lately',
     ],
   },
@@ -30,7 +31,6 @@ const now = [
     color: '#8DB8FF',
     items: [
       'AI-first coding: working with coding agents as the architect and reviewer',
-      'French, on a year-long plan (it’s going… slowly)',
     ],
   },
   {
@@ -39,7 +39,6 @@ const now = [
     items: [
       'Cooking outdoors in the BBQ shack: plancha, kamado and Weber',
       '3D printing on a Bambu, designing (badly) in Tinkercad',
-      'Paddleboarding around Whitstable when the weather allows',
     ],
   },
 ];
@@ -68,7 +67,7 @@ const uses: { group: string; items: [string, string][] }[] = [
   {
     group: 'Home lab',
     items: [
-      ['Raspberry Pi', 'desk gadgets and tinkering'],
+      ['Raspberry Pi and Pico', 'desk gadgets and a handheld Pokédex'],
       ['Bambu printer + Tinkercad', 'parts, gifts and the odd failure'],
       ['DuckDB + dbt', 'the home data platform'],
     ],
