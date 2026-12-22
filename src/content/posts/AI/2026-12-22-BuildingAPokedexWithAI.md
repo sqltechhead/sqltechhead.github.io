@@ -1,6 +1,6 @@
 ---
 title: Building a Pokédex for Christmas with an AI co-pilot
-description: "Two handheld Pokédexes, one Christmas Eve deadline: a Pico 2, a 3D printer, a soldering iron, and a coding agent that did a lot of the typing."
+description: "I'm building my boys a real Pokédex each for Christmas: a Pico 2, a 3D-printed case, a lot of soldering, and Claude doing a lot of the typing. Here's how it went, mistakes and all."
 date: 2026-12-22 20:00:00 +0000
 categories: [AI]
 tags: [Claude, AI, Raspberry Pi, CircuitPython, 3D printing]
