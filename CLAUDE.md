@@ -45,3 +45,38 @@ When asked to review a post (or via `/review-post`), check in this order and rep
 6. **Mechanics:** front matter complete, images exist, links work, code blocks have a language, and `npm run build` passes.
 
 Never change code blocks during a proofread unless asked. Keep edits minimal and in his voice, and list every non-trivial change in the PR description.
+
+## Videos
+
+Explainer videos for posts are made with [HyperFrames](https://hyperframes.heygen.com) (HTML + GSAP rendered to MP4). Use the `hyperframes` skill and run its `check` and a snapshot review before rendering.
+
+**Design**
+- 1920×1080 at 30 fps, rendered, then a 720p copy for the site.
+- Match the blog, from `src/styles/global.css`: background `#15182b`, panels `#1e2240`, lines `#3a3f66`, a faint plan grid in `#2c3157` behind everything.
+- Text `#f3eee6`, secondary `#cfc9de`, muted `#9c96b5`.
+- Yellow `#ffc857` is the main accent: chapter labels, the highlighted takeaway, the URL underline. Use the callout colours for secondary accents: mint `#86e3c4`, blue `#8db8ff`, coral `#ff8a7a`. Product colours (the red Pokédex, say) are fine for the thing itself.
+- Fonts: Shantell Sans 800 for headings, Atkinson Hyperlegible for body, embedded with `@font-face`.
+- Boxes use the same wobbly radius as the site (`26px 10px 24px 12px / 12px 24px 10px 26px`).
+- Design videos are designed, not filmed: diagrams, schematics, renders of the real STL/3MF files, screen recordings of the app. No photos of the build.
+- One idea per scene, with a takeaway line where it fits. Keep text short enough to read in the time it's on screen.
+
+**Content**
+- No voiceover. Tell the story with short on-screen captions (one line, under about 50 characters, top right in a panel) on top of the scene's own headings, so it works with the sound off.
+- Sound is a quiet original chiptune bed (about 15 dB under the effects) plus small 8-bit effects on the key moments: a part appearing, a caption, a scene change. Make the music, don't download it, and never use copyrighted music (no official Pokémon themes).
+- Pace it for reading: roughly 1 to 1.5 minutes for a post like this.
+- Just the subject. No personal details (family, holidays, dates) and no "coming soon"; Daniel adds context in the post.
+- The end card is the title and `sqltechhead.github.io`, nothing else.
+
+**Publishing**
+- H.264, `-movflags +faststart`, 720p, aim for under 10 MB, in `public/assets/video/`. A poster frame as JPEG in `public/assets/images/`.
+- Embed it like this, and keep `npm run build` passing:
+
+```html
+<figure>
+<video controls preload="metadata" playsinline poster="/assets/images/Name.jpg" style="width:100%;height:auto;border-radius:12px">
+  <source src="/assets/video/Name.mp4" type="video/mp4">
+</video>
+<figcaption>One line on what it shows.</figcaption>
+</figure>
+```
+- List the captions in the PR description.
