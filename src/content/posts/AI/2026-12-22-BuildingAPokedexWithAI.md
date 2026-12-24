@@ -1,5 +1,5 @@
 ---
-title: Building a Pokédex for Christmas with an AI co-pilot
+title: Designing a Pokédex with Claude
 description: "I'm building my boys a real Pokédex each for Christmas: a Pico 2, a 3D-printed case, and Claude doing a lot of the typing. This one's the plan and the design: the app, the data on the card, the board and the case."
 date: 2026-12-22 20:00:00 +0000
 categories: [AI]
