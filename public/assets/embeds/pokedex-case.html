@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pokédex case in 3D</title>
+<style>
+  @font-face { font-family: 'Shantell'; font-weight: 800; src: url('fonts/shantell-800.woff2') format('woff2'); }
+  @font-face { font-family: 'Atkinson'; font-weight: 400; src: url('fonts/atkinson-400.woff2') format('woff2'); }
+  @font-face { font-family: 'Atkinson'; font-weight: 700; src: url('fonts/atkinson-700.woff2') format('woff2'); }
+  html, body { margin: 0; height: 100%; background: #15182b; color: #f3eee6; font-family: 'Atkinson', sans-serif; overflow: hidden; }
+  #stage { position: absolute; inset: 0; background-color: #15182b;
+    background-image: linear-gradient(#22264a 1px, transparent 1px), linear-gradient(90deg, #22264a 1px, transparent 1px); background-size: 32px 32px; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; display: block; }
+  canvas.drag { cursor: grabbing; }
+  .bar { position: absolute; left: 14px; top: 12px; display: flex; gap: 8px; flex-wrap: wrap; z-index: 2; }
+  button { font: 700 15px 'Atkinson', sans-serif; color: #cfc9de; background: #1e2240; border: 2px solid #3a3f66; padding: 6px 14px;
+    border-radius: 18px 10px 20px 12px; cursor: pointer; }
+  button[aria-pressed="true"] { color: #15182b; background: #ffc857; border-color: #ffc857; }
+  button:focus-visible { outline: 3px solid #8db8ff; outline-offset: 2px; }
+  .note { position: absolute; left: 16px; bottom: 12px; font-size: 14px; color: #9c96b5; z-index: 2; pointer-events: none; }
+  .title { position: absolute; right: 16px; bottom: 10px; font: 800 18px 'Shantell', sans-serif; color: #f3eee6; z-index: 2; pointer-events: none; }
+  @media (max-width: 520px) { .note { display: none; } .title { font-size: 14px; } button { font-size: 13px; padding: 4px 10px; } }
+  #msg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #9c96b5; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="bar" role="group" aria-label="Choose a part">
+    <button data-v="front" aria-pressed="true">Front</button>
+    <button data-v="back" aria-pressed="false">Back</button>
+    <button data-v="buttons" aria-pressed="false">Buttons</button>
+  </div>
+  <div id="msg">Loading the case…</div>
+  <div class="note">Drag to spin, scroll or pinch to zoom</div>
+  <div class="title" id="cap">The front</div>
+</div>
+<script src="/assets/lib/three-r149.min.js"></script>
+<script>
+(async function () {
+  const stage = document.getElementById('stage');
+  const msg = document.getElementById('msg');
+  let man, data;
+  try {
+    [man, data] = await Promise.all([
+      fetch('pokedex-case.json').then(r => r.json()),
+      fetch('pokedex-case.bin').then(r => r.arrayBuffer()),
+    ]);
+  } catch (e) { msg.textContent = "Couldn't load the case."; return; }
+  msg.remove();
+  const q = new Int16Array(data);
+
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  stage.appendChild(renderer.domElement);
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(30, 1, 1, 4000);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x2a2f55, 0.75));
+  const key = new THREE.DirectionalLight(0xffffff, 0.8); key.position.set(-120, 220, 260); scene.add(key);
+  const rim = new THREE.DirectionalLight(0x8db8ff, 0.25); rim.position.set(200, -80, -150); scene.add(rim);
+
+  const mat = c => new THREE.MeshStandardMaterial({ color: new THREE.Color(c).convertSRGBToLinear(), roughness: 0.62, metalness: 0.0 });
+  const RED = mat(0xd63a2f), YELLOW = mat(0xffc857), BLACK = mat(0x34374d);
+  function mesh(name, m) {
+    const [start, count] = man.parts[name];
+    const pos = new Float32Array(count * 3);
+    for (let i = 0; i < count * 3; i++) pos[i] = q[start * 3 + i] * man.scale;
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    g.computeVertexNormals();
+    return new THREE.Mesh(g, m);
+  }
+  function group(list) {
+    const g = new THREE.Group();
+    list.forEach(([n, m]) => g.add(mesh(n, m)));
+    const box = new THREE.Box3().setFromObject(g); const c = box.getCenter(new THREE.Vector3());
+    g.children.forEach(ch => ch.position.sub(c));
+    const holder = new THREE.Group(); holder.add(g);
+    holder.userData.size = box.getSize(new THREE.Vector3()).length();
+    return holder;
+  }
+  const views = {
+    front: { g: group([['front', RED]]), cap: 'The front' },
+    back: { g: group([['back', RED], ['flame', YELLOW]]), cap: 'The back, emblem in a second colour' },
+    buttons: { g: group(['b_face_plate', 'b_cap_dpad', 'b_cap_a', 'b_cap_b', 'b_cap_select', 'b_cap_start', 'b_shoulder_l', 'b_shoulder_r'].map(n => [n, BLACK])), cap: 'Buttons and face plate, as printed' },
+  };
+  let current = null, yaw = -0.5, pitch = 0.95, zoom = 1, spinning = true, visible = true, dirty = true;
+  function show(name) {
+    if (current) scene.remove(current.g);
+    current = views[name]; scene.add(current.g);
+    document.getElementById('cap').textContent = current.cap;
+    document.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === name)));
+    yaw = -0.5; pitch = 0.95; zoom = 1; dirty = true;
+  }
+  document.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { show(b.dataset.v); spinning = true; }));
+  show('front');
+
+  function resize() {
+    const w = stage.clientWidth, h = stage.clientHeight;
+    renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); dirty = true;
+  }
+  window.addEventListener('resize', resize); resize();
+
+  // drag to spin, wheel / pinch to zoom
+  const el = renderer.domElement; const pts = new Map(); let pinch = 0;
+  el.addEventListener('pointerdown', e => { el.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); spinning = false; el.classList.add('drag'); });
+  el.addEventListener('pointermove', e => {
+    if (!pts.has(e.pointerId)) return;
+    const [px, py] = pts.get(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]);
+    if (pts.size === 1) { yaw += (e.clientX - px) * 0.01; pitch = Math.max(-0.2, Math.min(1.5, pitch + (e.clientY - py) * 0.01)); }
+    else if (pts.size === 2) { const [a, b] = [...pts.values()]; const d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) zoom = Math.max(0.5, Math.min(2.2, zoom * pinch / d)); pinch = d; }
+    dirty = true;
+  });
+  const up = e => { pts.delete(e.pointerId); pinch = 0; if (!pts.size) el.classList.remove('drag'); };
+  el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+  el.addEventListener('wheel', e => { e.preventDefault(); zoom = Math.max(0.5, Math.min(2.2, zoom * Math.exp(e.deltaY * 0.001))); spinning = false; dirty = true; }, { passive: false });
+  new IntersectionObserver(es => { visible = es[0].isIntersecting; }).observe(stage);
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (still) spinning = false;
+
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (visible) {
+      if (spinning) { yaw += dt * 0.35; dirty = true; }
+      if (dirty) {
+        const d = current.g.userData.size * 1.75 * zoom;
+        camera.position.set(Math.sin(yaw) * Math.cos(pitch) * d, Math.cos(yaw) * Math.cos(pitch) * -d, Math.sin(pitch) * d);
+        camera.up.set(0, 0, 1); camera.lookAt(0, 0, 0);
+        renderer.render(scene, camera); dirty = false;
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
