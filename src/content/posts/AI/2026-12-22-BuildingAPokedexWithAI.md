@@ -25,6 +25,15 @@ Here's a run-through of the app: the home menu, an entry with its cry and narrat
 <figcaption>The Pokédex app, with the first 151 Pokémon on the card.</figcaption>
 </figure>
 
+## The design
+
+<figure>
+<video controls preload="metadata" playsinline poster="/assets/images/PokedexPlanPoster.jpg" style="width:100%;height:auto;border-radius:12px">
+  <source src="/assets/video/PokedexPlan.mp4" type="video/mp4">
+</video>
+<figcaption>The design: the app, the board, then the case.</figcaption>
+</figure>
+
 ## What's inside
 
 | Part | What it does |
