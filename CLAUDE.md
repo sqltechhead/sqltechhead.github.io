@@ -61,7 +61,9 @@ Explainer videos for posts are made with [HyperFrames](https://hyperframes.heyge
 - One idea per scene, with a takeaway line where it fits. Keep text short enough to read in the time it's on screen.
 
 **Content**
-- No voiceover in the video. Pace it to a script and ship a transcript with timecodes so Daniel can record it himself.
+- No voiceover. Tell the story with short on-screen captions (one line, under about 50 characters, top right in a panel) on top of the scene's own headings, so it works with the sound off.
+- Sound is a quiet original chiptune bed (about 15 dB under the effects) plus small 8-bit effects on the key moments: a part appearing, a caption, a scene change. Make the music, don't download it, and never use copyrighted music (no official Pokémon themes).
+- Pace it for reading: roughly 1 to 1.5 minutes for a post like this.
 - Just the subject. No personal details (family, holidays, dates) and no "coming soon"; Daniel adds context in the post.
 - The end card is the title and `sqltechhead.github.io`, nothing else.
 
@@ -77,4 +79,4 @@ Explainer videos for posts are made with [HyperFrames](https://hyperframes.heyge
 <figcaption>One line on what it shows.</figcaption>
 </figure>
 ```
-- Put the transcript in the PR description.
+- List the captions in the PR description.
