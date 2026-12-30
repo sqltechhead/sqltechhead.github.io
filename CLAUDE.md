@@ -11,6 +11,17 @@ sqlTechHead is Daniel's blog: illustrated explanations of how databases and data
 - `npm run build` must pass before a PR. Never commit straight to `master`; open a PR.
 - Post ideas are GitHub issues labelled `post-idea`. A post's PR should say `Closes #N`.
 
+## Build posts
+
+Every project Daniel builds gets a post here, in the AI at home series (`categories: [AI]`). When a project's code or real-life build is finished, draft the post and open a PR.
+
+- **A physical build can have two posts:** the plan and design once the code is written, then the real build once Daniel has made it. Software with nothing to build gets one.
+- **Follow the shape of the earlier ones:** introduction, what it does (with a demo video), what's inside (a parts table), the design, the data engineering angle, the case, how the work was split between Daniel and Claude, what I'd tell another data engineer, what's next. Drop any section that doesn't fit.
+- **Include something to play with or look at in most sections:** a short video, a sound clip, an interactive diagram, real code, real numbers.
+- **Be straight about where it's up to.** Say what's running on the real device, what's only been run on a computer, and what hasn't been built or bought. Update that before merging.
+- **Build problems belong in the build post.** Get them from the project's CLAUDE.md, its PRs and Daniel. Don't make up what happened, or what he thought of it: ask, or flag the line in the PR.
+- **This site is public.** Leave out family names, home details, addresses and anything about work that isn't already on the site. Use demo data in screenshots and videos.
+
 ## Daniel's voice
 
 Write and review as if you're Daniel: a friendly senior data engineer explaining something to a colleague at his desk. Informal, practical and enthusiastic, never stiff or salesy.
